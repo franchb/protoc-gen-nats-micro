@@ -13,6 +13,7 @@ import (
 	_ "google.golang.org/protobuf/types/gofeaturespb"
 	durationpb "google.golang.org/protobuf/types/known/durationpb"
 	reflect "reflect"
+	sync "sync"
 	unsafe "unsafe"
 )
 
@@ -74,6 +75,11 @@ func (x KVWriteMode) Number() protoreflect.EnumNumber {
 	return protoreflect.EnumNumber(x)
 }
 
+// Deprecated: Use KVWriteMode.Descriptor instead.
+func (KVWriteMode) EnumDescriptor() ([]byte, []int) {
+	return file_natsmicro_options_proto_rawDescGZIP(), []int{0}
+}
+
 type KVPersistFailurePolicy int32
 
 const (
@@ -118,23 +124,48 @@ func (x KVPersistFailurePolicy) Number() protoreflect.EnumNumber {
 	return protoreflect.EnumNumber(x)
 }
 
+// Deprecated: Use KVPersistFailurePolicy.Descriptor instead.
+func (KVPersistFailurePolicy) EnumDescriptor() ([]byte, []int) {
+	return file_natsmicro_options_proto_rawDescGZIP(), []int{1}
+}
+
 // Service-level options for NATS microservices
 type ServiceOptions struct {
-	state                         protoimpl.MessageState `protogen:"opaque.v1"`
-	xxx_hidden_SubjectPrefix      *string                `protobuf:"bytes,1,opt,name=subject_prefix,json=subjectPrefix"`
-	xxx_hidden_Name               *string                `protobuf:"bytes,2,opt,name=name"`
-	xxx_hidden_Version            *string                `protobuf:"bytes,3,opt,name=version"`
-	xxx_hidden_Description        *string                `protobuf:"bytes,4,opt,name=description"`
-	xxx_hidden_Metadata           map[string]string      `protobuf:"bytes,5,rep,name=metadata" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
-	xxx_hidden_Timeout            *durationpb.Duration   `protobuf:"bytes,6,opt,name=timeout"`
-	xxx_hidden_Skip               bool                   `protobuf:"varint,7,opt,name=skip"`
-	xxx_hidden_Json               bool                   `protobuf:"varint,8,opt,name=json"`
-	xxx_hidden_ErrorCodes         []string               `protobuf:"bytes,9,rep,name=error_codes,json=errorCodes"`
-	xxx_hidden_QueueGroupDisabled bool                   `protobuf:"varint,10,opt,name=queue_group_disabled,json=queueGroupDisabled"`
-	XXX_raceDetectHookData        protoimpl.RaceDetectHookData
-	XXX_presence                  [1]uint32
-	unknownFields                 protoimpl.UnknownFields
-	sizeCache                     protoimpl.SizeCache
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// The NATS subject prefix for all endpoints in this service
+	// Optional: defaults to snake_case of service name (e.g., "product_service")
+	SubjectPrefix string `protobuf:"bytes,1,opt,name=subject_prefix,json=subjectPrefix" json:"subject_prefix,omitempty"`
+	// Service name (optional, defaults to snake_case of service name)
+	Name string `protobuf:"bytes,2,opt,name=name" json:"name,omitempty"`
+	// Service version (optional, defaults to "1.0.0")
+	Version string `protobuf:"bytes,3,opt,name=version" json:"version,omitempty"`
+	// Service description (optional)
+	Description string `protobuf:"bytes,4,opt,name=description" json:"description,omitempty"`
+	// Service metadata (optional, key-value pairs for service discovery)
+	Metadata map[string]string `protobuf:"bytes,5,rep,name=metadata" json:"metadata,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	// Request timeout (optional, 0 means no timeout)
+	// This is the default timeout for all endpoints in this service
+	Timeout *durationpb.Duration `protobuf:"bytes,6,opt,name=timeout" json:"timeout,omitempty"`
+	// Skip code generation for this service (optional, defaults to false)
+	// Set to true to exclude this service from NATS micro generation
+	Skip bool `protobuf:"varint,7,opt,name=skip" json:"skip,omitempty"`
+	// Use JSON encoding instead of binary protobuf (optional, defaults to false)
+	// When true, messages are marshaled/unmarshaled using protojson
+	// (human-readable) When false (default), messages use binary protobuf
+	// encoding (more efficient)
+	Json bool `protobuf:"varint,8,opt,name=json" json:"json,omitempty"`
+	// Custom application-specific error codes (e.g., "ORDER_EXPIRED",
+	// "PAYMENT_FAILED") These are generated as additional constants,
+	// constructors, and checkers alongside the 7 built-in error codes
+	// (INVALID_ARGUMENT, NOT_FOUND, etc.)
+	ErrorCodes []string `protobuf:"bytes,9,rep,name=error_codes,json=errorCodes" json:"error_codes,omitempty"`
+	// Disable queue subscriptions for this service's grouped endpoints.
+	// When true, the generated service registers plain subscriptions instead of
+	// queue subscriptions.
+	QueueGroupDisabled bool `protobuf:"varint,10,opt,name=queue_group_disabled,json=queueGroupDisabled" json:"queue_group_disabled,omitempty"`
+	unknownFields      protoimpl.UnknownFields
+	sizeCache          protoimpl.SizeCache
+	explicitPresence   [1]uint32
 }
 
 func (x *ServiceOptions) Reset() {
@@ -157,322 +188,109 @@ func (x *ServiceOptions) ProtoReflect() protoreflect.Message {
 		if ms.LoadMessageInfo() == nil {
 			ms.StoreMessageInfo(mi)
 		}
-		return ms
+		return optionMessage{ms, x.explicitPresence[:]}
 	}
 	return mi.MessageOf(x)
 }
 
+// Deprecated: Use ServiceOptions.ProtoReflect.Descriptor instead.
+func (*ServiceOptions) Descriptor() ([]byte, []int) {
+	return file_natsmicro_options_proto_rawDescGZIP(), []int{0}
+}
+
 func (x *ServiceOptions) GetSubjectPrefix() string {
 	if x != nil {
-		if x.xxx_hidden_SubjectPrefix != nil {
-			return *x.xxx_hidden_SubjectPrefix
-		}
-		return ""
+		return x.SubjectPrefix
 	}
 	return ""
 }
 
 func (x *ServiceOptions) GetName() string {
 	if x != nil {
-		if x.xxx_hidden_Name != nil {
-			return *x.xxx_hidden_Name
-		}
-		return ""
+		return x.Name
 	}
 	return ""
 }
 
 func (x *ServiceOptions) GetVersion() string {
 	if x != nil {
-		if x.xxx_hidden_Version != nil {
-			return *x.xxx_hidden_Version
-		}
-		return ""
+		return x.Version
 	}
 	return ""
 }
 
 func (x *ServiceOptions) GetDescription() string {
 	if x != nil {
-		if x.xxx_hidden_Description != nil {
-			return *x.xxx_hidden_Description
-		}
-		return ""
+		return x.Description
 	}
 	return ""
 }
 
 func (x *ServiceOptions) GetMetadata() map[string]string {
 	if x != nil {
-		return x.xxx_hidden_Metadata
+		return x.Metadata
 	}
 	return nil
 }
 
 func (x *ServiceOptions) GetTimeout() *durationpb.Duration {
 	if x != nil {
-		return x.xxx_hidden_Timeout
+		return x.Timeout
 	}
 	return nil
 }
 
 func (x *ServiceOptions) GetSkip() bool {
 	if x != nil {
-		return x.xxx_hidden_Skip
+		return x.Skip
 	}
 	return false
 }
 
 func (x *ServiceOptions) GetJson() bool {
 	if x != nil {
-		return x.xxx_hidden_Json
+		return x.Json
 	}
 	return false
 }
 
 func (x *ServiceOptions) GetErrorCodes() []string {
 	if x != nil {
-		return x.xxx_hidden_ErrorCodes
+		return x.ErrorCodes
 	}
 	return nil
 }
 
 func (x *ServiceOptions) GetQueueGroupDisabled() bool {
 	if x != nil {
-		return x.xxx_hidden_QueueGroupDisabled
+		return x.QueueGroupDisabled
 	}
 	return false
 }
 
-func (x *ServiceOptions) SetSubjectPrefix(v string) {
-	x.xxx_hidden_SubjectPrefix = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 10)
-}
-
-func (x *ServiceOptions) SetName(v string) {
-	x.xxx_hidden_Name = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 10)
-}
-
-func (x *ServiceOptions) SetVersion(v string) {
-	x.xxx_hidden_Version = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 2, 10)
-}
-
-func (x *ServiceOptions) SetDescription(v string) {
-	x.xxx_hidden_Description = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 3, 10)
-}
-
-func (x *ServiceOptions) SetMetadata(v map[string]string) {
-	x.xxx_hidden_Metadata = v
-}
-
-func (x *ServiceOptions) SetTimeout(v *durationpb.Duration) {
-	x.xxx_hidden_Timeout = v
-}
-
-func (x *ServiceOptions) SetSkip(v bool) {
-	x.xxx_hidden_Skip = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 6, 10)
-}
-
-func (x *ServiceOptions) SetJson(v bool) {
-	x.xxx_hidden_Json = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 7, 10)
-}
-
-func (x *ServiceOptions) SetErrorCodes(v []string) {
-	x.xxx_hidden_ErrorCodes = v
-}
-
-func (x *ServiceOptions) SetQueueGroupDisabled(v bool) {
-	x.xxx_hidden_QueueGroupDisabled = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 9, 10)
-}
-
-func (x *ServiceOptions) HasSubjectPrefix() bool {
-	if x == nil {
-		return false
-	}
-	return protoimpl.X.Present(&(x.XXX_presence[0]), 0)
-}
-
-func (x *ServiceOptions) HasName() bool {
-	if x == nil {
-		return false
-	}
-	return protoimpl.X.Present(&(x.XXX_presence[0]), 1)
-}
-
-func (x *ServiceOptions) HasVersion() bool {
-	if x == nil {
-		return false
-	}
-	return protoimpl.X.Present(&(x.XXX_presence[0]), 2)
-}
-
-func (x *ServiceOptions) HasDescription() bool {
-	if x == nil {
-		return false
-	}
-	return protoimpl.X.Present(&(x.XXX_presence[0]), 3)
-}
-
-func (x *ServiceOptions) HasTimeout() bool {
-	if x == nil {
-		return false
-	}
-	return x.xxx_hidden_Timeout != nil
-}
-
-func (x *ServiceOptions) HasSkip() bool {
-	if x == nil {
-		return false
-	}
-	return protoimpl.X.Present(&(x.XXX_presence[0]), 6)
-}
-
-func (x *ServiceOptions) HasJson() bool {
-	if x == nil {
-		return false
-	}
-	return protoimpl.X.Present(&(x.XXX_presence[0]), 7)
-}
-
-func (x *ServiceOptions) HasQueueGroupDisabled() bool {
-	if x == nil {
-		return false
-	}
-	return protoimpl.X.Present(&(x.XXX_presence[0]), 9)
-}
-
-func (x *ServiceOptions) ClearSubjectPrefix() {
-	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
-	x.xxx_hidden_SubjectPrefix = nil
-}
-
-func (x *ServiceOptions) ClearName() {
-	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 1)
-	x.xxx_hidden_Name = nil
-}
-
-func (x *ServiceOptions) ClearVersion() {
-	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 2)
-	x.xxx_hidden_Version = nil
-}
-
-func (x *ServiceOptions) ClearDescription() {
-	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 3)
-	x.xxx_hidden_Description = nil
-}
-
-func (x *ServiceOptions) ClearTimeout() {
-	x.xxx_hidden_Timeout = nil
-}
-
-func (x *ServiceOptions) ClearSkip() {
-	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 6)
-	x.xxx_hidden_Skip = false
-}
-
-func (x *ServiceOptions) ClearJson() {
-	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 7)
-	x.xxx_hidden_Json = false
-}
-
-func (x *ServiceOptions) ClearQueueGroupDisabled() {
-	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 9)
-	x.xxx_hidden_QueueGroupDisabled = false
-}
-
-type ServiceOptions_builder struct {
-	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
-
-	// The NATS subject prefix for all endpoints in this service
-	// Optional: defaults to snake_case of service name (e.g., "product_service")
-	SubjectPrefix *string
-	// Service name (optional, defaults to snake_case of service name)
-	Name *string
-	// Service version (optional, defaults to "1.0.0")
-	Version *string
-	// Service description (optional)
-	Description *string
-	// Service metadata (optional, key-value pairs for service discovery)
-	Metadata map[string]string
-	// Request timeout (optional, 0 means no timeout)
-	// This is the default timeout for all endpoints in this service
-	Timeout *durationpb.Duration
-	// Skip code generation for this service (optional, defaults to false)
-	// Set to true to exclude this service from NATS micro generation
-	Skip *bool
-	// Use JSON encoding instead of binary protobuf (optional, defaults to false)
-	// When true, messages are marshaled/unmarshaled using protojson
-	// (human-readable) When false (default), messages use binary protobuf
-	// encoding (more efficient)
-	Json *bool
-	// Custom application-specific error codes (e.g., "ORDER_EXPIRED",
-	// "PAYMENT_FAILED") These are generated as additional constants,
-	// constructors, and checkers alongside the 7 built-in error codes
-	// (INVALID_ARGUMENT, NOT_FOUND, etc.)
-	ErrorCodes []string
-	// Disable queue subscriptions for this service's grouped endpoints.
-	// When true, the generated service registers plain subscriptions instead of
-	// queue subscriptions.
-	QueueGroupDisabled *bool
-}
-
-func (b0 ServiceOptions_builder) Build() *ServiceOptions {
-	m0 := &ServiceOptions{}
-	b, x := &b0, m0
-	_, _ = b, x
-	if b.SubjectPrefix != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 10)
-		x.xxx_hidden_SubjectPrefix = b.SubjectPrefix
-	}
-	if b.Name != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 10)
-		x.xxx_hidden_Name = b.Name
-	}
-	if b.Version != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 2, 10)
-		x.xxx_hidden_Version = b.Version
-	}
-	if b.Description != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 3, 10)
-		x.xxx_hidden_Description = b.Description
-	}
-	x.xxx_hidden_Metadata = b.Metadata
-	x.xxx_hidden_Timeout = b.Timeout
-	if b.Skip != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 6, 10)
-		x.xxx_hidden_Skip = *b.Skip
-	}
-	if b.Json != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 7, 10)
-		x.xxx_hidden_Json = *b.Json
-	}
-	x.xxx_hidden_ErrorCodes = b.ErrorCodes
-	if b.QueueGroupDisabled != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 9, 10)
-		x.xxx_hidden_QueueGroupDisabled = *b.QueueGroupDisabled
-	}
-	return m0
-}
-
 // Endpoint-level options for individual RPC methods
 type EndpointOptions struct {
-	state                         protoimpl.MessageState `protogen:"opaque.v1"`
-	xxx_hidden_Timeout            *durationpb.Duration   `protobuf:"bytes,1,opt,name=timeout"`
-	xxx_hidden_Skip               bool                   `protobuf:"varint,2,opt,name=skip"`
-	xxx_hidden_Metadata           map[string]string      `protobuf:"bytes,3,rep,name=metadata" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
-	xxx_hidden_QueueGroupDisabled bool                   `protobuf:"varint,4,opt,name=queue_group_disabled,json=queueGroupDisabled"`
-	xxx_hidden_PendingMsgLimit    int32                  `protobuf:"varint,5,opt,name=pending_msg_limit,json=pendingMsgLimit"`
-	xxx_hidden_PendingBytesLimit  int32                  `protobuf:"varint,6,opt,name=pending_bytes_limit,json=pendingBytesLimit"`
-	XXX_raceDetectHookData        protoimpl.RaceDetectHookData
-	XXX_presence                  [1]uint32
-	unknownFields                 protoimpl.UnknownFields
-	sizeCache                     protoimpl.SizeCache
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Request timeout (optional, 0 means use service default)
+	// Overrides the service-level timeout for this specific endpoint
+	Timeout *durationpb.Duration `protobuf:"bytes,1,opt,name=timeout" json:"timeout,omitempty"`
+	// Skip code generation for this endpoint (optional, defaults to false)
+	// Set to true to exclude this specific endpoint from NATS micro generation
+	Skip bool `protobuf:"varint,2,opt,name=skip" json:"skip,omitempty"`
+	// Endpoint metadata (optional, key-value pairs for endpoint-specific
+	// metadata) This metadata is passed to the NATS micro endpoint registration
+	Metadata map[string]string `protobuf:"bytes,3,rep,name=metadata" json:"metadata,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	// Disable queue subscriptions for this endpoint.
+	QueueGroupDisabled bool `protobuf:"varint,4,opt,name=queue_group_disabled,json=queueGroupDisabled" json:"queue_group_disabled,omitempty"`
+	// Subscription pending message limit for this endpoint.
+	// Use -1 for no limit, 0 to keep the library default.
+	PendingMsgLimit int32 `protobuf:"varint,5,opt,name=pending_msg_limit,json=pendingMsgLimit" json:"pending_msg_limit,omitempty"`
+	// Subscription pending byte limit for this endpoint.
+	// Use -1 for no limit, 0 to keep the library default.
+	PendingBytesLimit int32 `protobuf:"varint,6,opt,name=pending_bytes_limit,json=pendingBytesLimit" json:"pending_bytes_limit,omitempty"`
+	unknownFields     protoimpl.UnknownFields
+	sizeCache         protoimpl.SizeCache
+	explicitPresence  [1]uint32
 }
 
 func (x *EndpointOptions) Reset() {
@@ -495,206 +313,96 @@ func (x *EndpointOptions) ProtoReflect() protoreflect.Message {
 		if ms.LoadMessageInfo() == nil {
 			ms.StoreMessageInfo(mi)
 		}
-		return ms
+		return optionMessage{ms, x.explicitPresence[:]}
 	}
 	return mi.MessageOf(x)
 }
 
+// Deprecated: Use EndpointOptions.ProtoReflect.Descriptor instead.
+func (*EndpointOptions) Descriptor() ([]byte, []int) {
+	return file_natsmicro_options_proto_rawDescGZIP(), []int{1}
+}
+
 func (x *EndpointOptions) GetTimeout() *durationpb.Duration {
 	if x != nil {
-		return x.xxx_hidden_Timeout
+		return x.Timeout
 	}
 	return nil
 }
 
 func (x *EndpointOptions) GetSkip() bool {
 	if x != nil {
-		return x.xxx_hidden_Skip
+		return x.Skip
 	}
 	return false
 }
 
 func (x *EndpointOptions) GetMetadata() map[string]string {
 	if x != nil {
-		return x.xxx_hidden_Metadata
+		return x.Metadata
 	}
 	return nil
 }
 
 func (x *EndpointOptions) GetQueueGroupDisabled() bool {
 	if x != nil {
-		return x.xxx_hidden_QueueGroupDisabled
+		return x.QueueGroupDisabled
 	}
 	return false
 }
 
 func (x *EndpointOptions) GetPendingMsgLimit() int32 {
 	if x != nil {
-		return x.xxx_hidden_PendingMsgLimit
+		return x.PendingMsgLimit
 	}
 	return 0
 }
 
 func (x *EndpointOptions) GetPendingBytesLimit() int32 {
 	if x != nil {
-		return x.xxx_hidden_PendingBytesLimit
+		return x.PendingBytesLimit
 	}
 	return 0
 }
 
-func (x *EndpointOptions) SetTimeout(v *durationpb.Duration) {
-	x.xxx_hidden_Timeout = v
-}
-
-func (x *EndpointOptions) SetSkip(v bool) {
-	x.xxx_hidden_Skip = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 6)
-}
-
-func (x *EndpointOptions) SetMetadata(v map[string]string) {
-	x.xxx_hidden_Metadata = v
-}
-
-func (x *EndpointOptions) SetQueueGroupDisabled(v bool) {
-	x.xxx_hidden_QueueGroupDisabled = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 3, 6)
-}
-
-func (x *EndpointOptions) SetPendingMsgLimit(v int32) {
-	x.xxx_hidden_PendingMsgLimit = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 4, 6)
-}
-
-func (x *EndpointOptions) SetPendingBytesLimit(v int32) {
-	x.xxx_hidden_PendingBytesLimit = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 5, 6)
-}
-
-func (x *EndpointOptions) HasTimeout() bool {
-	if x == nil {
-		return false
-	}
-	return x.xxx_hidden_Timeout != nil
-}
-
-func (x *EndpointOptions) HasSkip() bool {
-	if x == nil {
-		return false
-	}
-	return protoimpl.X.Present(&(x.XXX_presence[0]), 1)
-}
-
-func (x *EndpointOptions) HasQueueGroupDisabled() bool {
-	if x == nil {
-		return false
-	}
-	return protoimpl.X.Present(&(x.XXX_presence[0]), 3)
-}
-
-func (x *EndpointOptions) HasPendingMsgLimit() bool {
-	if x == nil {
-		return false
-	}
-	return protoimpl.X.Present(&(x.XXX_presence[0]), 4)
-}
-
-func (x *EndpointOptions) HasPendingBytesLimit() bool {
-	if x == nil {
-		return false
-	}
-	return protoimpl.X.Present(&(x.XXX_presence[0]), 5)
-}
-
-func (x *EndpointOptions) ClearTimeout() {
-	x.xxx_hidden_Timeout = nil
-}
-
-func (x *EndpointOptions) ClearSkip() {
-	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 1)
-	x.xxx_hidden_Skip = false
-}
-
-func (x *EndpointOptions) ClearQueueGroupDisabled() {
-	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 3)
-	x.xxx_hidden_QueueGroupDisabled = false
-}
-
-func (x *EndpointOptions) ClearPendingMsgLimit() {
-	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 4)
-	x.xxx_hidden_PendingMsgLimit = 0
-}
-
-func (x *EndpointOptions) ClearPendingBytesLimit() {
-	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 5)
-	x.xxx_hidden_PendingBytesLimit = 0
-}
-
-type EndpointOptions_builder struct {
-	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
-
-	// Request timeout (optional, 0 means use service default)
-	// Overrides the service-level timeout for this specific endpoint
-	Timeout *durationpb.Duration
-	// Skip code generation for this endpoint (optional, defaults to false)
-	// Set to true to exclude this specific endpoint from NATS micro generation
-	Skip *bool
-	// Endpoint metadata (optional, key-value pairs for endpoint-specific
-	// metadata) This metadata is passed to the NATS micro endpoint registration
-	Metadata map[string]string
-	// Disable queue subscriptions for this endpoint.
-	QueueGroupDisabled *bool
-	// Subscription pending message limit for this endpoint.
-	// Use -1 for no limit, 0 to keep the library default.
-	PendingMsgLimit *int32
-	// Subscription pending byte limit for this endpoint.
-	// Use -1 for no limit, 0 to keep the library default.
-	PendingBytesLimit *int32
-}
-
-func (b0 EndpointOptions_builder) Build() *EndpointOptions {
-	m0 := &EndpointOptions{}
-	b, x := &b0, m0
-	_, _ = b, x
-	x.xxx_hidden_Timeout = b.Timeout
-	if b.Skip != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 6)
-		x.xxx_hidden_Skip = *b.Skip
-	}
-	x.xxx_hidden_Metadata = b.Metadata
-	if b.QueueGroupDisabled != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 3, 6)
-		x.xxx_hidden_QueueGroupDisabled = *b.QueueGroupDisabled
-	}
-	if b.PendingMsgLimit != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 4, 6)
-		x.xxx_hidden_PendingMsgLimit = *b.PendingMsgLimit
-	}
-	if b.PendingBytesLimit != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 5, 6)
-		x.xxx_hidden_PendingBytesLimit = *b.PendingBytesLimit
-	}
-	return m0
-}
-
 type KVStoreOptions struct {
-	state                           protoimpl.MessageState `protogen:"opaque.v1"`
-	xxx_hidden_Bucket               *string                `protobuf:"bytes,1,opt,name=bucket"`
-	xxx_hidden_KeyTemplate          *string                `protobuf:"bytes,2,opt,name=key_template,json=keyTemplate"`
-	xxx_hidden_Ttl                  *durationpb.Duration   `protobuf:"bytes,3,opt,name=ttl"`
-	xxx_hidden_Description          *string                `protobuf:"bytes,4,opt,name=description"`
-	xxx_hidden_MaxHistory           int32                  `protobuf:"varint,5,opt,name=max_history,json=maxHistory"`
-	xxx_hidden_ClientOnly           bool                   `protobuf:"varint,6,opt,name=client_only,json=clientOnly"`
-	xxx_hidden_Metadata             map[string]string      `protobuf:"bytes,7,rep,name=metadata" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
-	xxx_hidden_LimitMarkerTtl       *durationpb.Duration   `protobuf:"bytes,8,opt,name=limit_marker_ttl,json=limitMarkerTtl"`
-	xxx_hidden_KeyTtl               *durationpb.Duration   `protobuf:"bytes,9,opt,name=key_ttl,json=keyTtl"`
-	xxx_hidden_PurgeTtl             *durationpb.Duration   `protobuf:"bytes,10,opt,name=purge_ttl,json=purgeTtl"`
-	xxx_hidden_WriteMode            KVWriteMode            `protobuf:"varint,11,opt,name=write_mode,json=writeMode,enum=natsmicro.KVWriteMode"`
-	xxx_hidden_PersistFailurePolicy KVPersistFailurePolicy `protobuf:"varint,12,opt,name=persist_failure_policy,json=persistFailurePolicy,enum=natsmicro.KVPersistFailurePolicy"`
-	xxx_hidden_Compression          bool                   `protobuf:"varint,13,opt,name=compression"`
-	XXX_raceDetectHookData          protoimpl.RaceDetectHookData
-	XXX_presence                    [1]uint32
-	unknownFields                   protoimpl.UnknownFields
-	sizeCache                       protoimpl.SizeCache
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// KV bucket name (e.g., "user_profiles")
+	Bucket string `protobuf:"bytes,1,opt,name=bucket" json:"bucket,omitempty"`
+	// Key template with {field} placeholders resolved from the request message
+	// e.g., "user.{id}" extracts the 'id' field from the request
+	KeyTemplate string `protobuf:"bytes,2,opt,name=key_template,json=keyTemplate" json:"key_template,omitempty"`
+	// TTL for entries — auto-expire cached data after this duration (optional)
+	Ttl *durationpb.Duration `protobuf:"bytes,3,opt,name=ttl" json:"ttl,omitempty"`
+	// Human-readable description for the bucket (optional)
+	Description string `protobuf:"bytes,4,opt,name=description" json:"description,omitempty"`
+	// Number of revisions to keep per key (optional, default 1, max 64)
+	// Set > 1 to enable revision history for audit trails or versioned data
+	MaxHistory int32 `protobuf:"varint,5,opt,name=max_history,json=maxHistory" json:"max_history,omitempty"`
+	// If true, skip server-side auto-persist — only generate client read/write
+	// methods Use this when you want direct client access to KV without RPC
+	// involvement
+	ClientOnly bool `protobuf:"varint,6,opt,name=client_only,json=clientOnly" json:"client_only,omitempty"`
+	// Bucket-specific metadata (optional).
+	Metadata map[string]string `protobuf:"bytes,7,rep,name=metadata" json:"metadata,omitempty" protobuf_key:"bytes,1,opt,name=key" protobuf_val:"bytes,2,opt,name=value"`
+	// How long to keep delete markers for TTL-based expirations.
+	// Required for per-key TTL support.
+	LimitMarkerTtl *durationpb.Duration `protobuf:"bytes,8,opt,name=limit_marker_ttl,json=limitMarkerTtl" json:"limit_marker_ttl,omitempty"`
+	// TTL applied when the generator creates a new KV key.
+	// Existing keys retain their current TTL semantics.
+	KeyTtl *durationpb.Duration `protobuf:"bytes,9,opt,name=key_ttl,json=keyTtl" json:"key_ttl,omitempty"`
+	// TTL applied to generated KV purge helpers so delete markers expire.
+	PurgeTtl *durationpb.Duration `protobuf:"bytes,10,opt,name=purge_ttl,json=purgeTtl" json:"purge_ttl,omitempty"`
+	// How generated writes behave when the key already exists.
+	WriteMode KVWriteMode `protobuf:"varint,11,opt,name=write_mode,json=writeMode,enum=natsmicro.KVWriteMode" json:"write_mode,omitempty"`
+	// Whether generated server auto-persist failures fail the RPC or are logged.
+	PersistFailurePolicy KVPersistFailurePolicy `protobuf:"varint,12,opt,name=persist_failure_policy,json=persistFailurePolicy,enum=natsmicro.KVPersistFailurePolicy" json:"persist_failure_policy,omitempty"`
+	// Enable native JetStream compression for this KV bucket.
+	// This maps to the client library's bucket compression flag.
+	Compression      bool `protobuf:"varint,13,opt,name=compression" json:"compression,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
+	explicitPresence [1]uint32
 }
 
 func (x *KVStoreOptions) Reset() {
@@ -717,395 +425,105 @@ func (x *KVStoreOptions) ProtoReflect() protoreflect.Message {
 		if ms.LoadMessageInfo() == nil {
 			ms.StoreMessageInfo(mi)
 		}
-		return ms
+		return optionMessage{ms, x.explicitPresence[:]}
 	}
 	return mi.MessageOf(x)
 }
 
+// Deprecated: Use KVStoreOptions.ProtoReflect.Descriptor instead.
+func (*KVStoreOptions) Descriptor() ([]byte, []int) {
+	return file_natsmicro_options_proto_rawDescGZIP(), []int{2}
+}
+
 func (x *KVStoreOptions) GetBucket() string {
 	if x != nil {
-		if x.xxx_hidden_Bucket != nil {
-			return *x.xxx_hidden_Bucket
-		}
-		return ""
+		return x.Bucket
 	}
 	return ""
 }
 
 func (x *KVStoreOptions) GetKeyTemplate() string {
 	if x != nil {
-		if x.xxx_hidden_KeyTemplate != nil {
-			return *x.xxx_hidden_KeyTemplate
-		}
-		return ""
+		return x.KeyTemplate
 	}
 	return ""
 }
 
 func (x *KVStoreOptions) GetTtl() *durationpb.Duration {
 	if x != nil {
-		return x.xxx_hidden_Ttl
+		return x.Ttl
 	}
 	return nil
 }
 
 func (x *KVStoreOptions) GetDescription() string {
 	if x != nil {
-		if x.xxx_hidden_Description != nil {
-			return *x.xxx_hidden_Description
-		}
-		return ""
+		return x.Description
 	}
 	return ""
 }
 
 func (x *KVStoreOptions) GetMaxHistory() int32 {
 	if x != nil {
-		return x.xxx_hidden_MaxHistory
+		return x.MaxHistory
 	}
 	return 0
 }
 
 func (x *KVStoreOptions) GetClientOnly() bool {
 	if x != nil {
-		return x.xxx_hidden_ClientOnly
+		return x.ClientOnly
 	}
 	return false
 }
 
 func (x *KVStoreOptions) GetMetadata() map[string]string {
 	if x != nil {
-		return x.xxx_hidden_Metadata
+		return x.Metadata
 	}
 	return nil
 }
 
 func (x *KVStoreOptions) GetLimitMarkerTtl() *durationpb.Duration {
 	if x != nil {
-		return x.xxx_hidden_LimitMarkerTtl
+		return x.LimitMarkerTtl
 	}
 	return nil
 }
 
 func (x *KVStoreOptions) GetKeyTtl() *durationpb.Duration {
 	if x != nil {
-		return x.xxx_hidden_KeyTtl
+		return x.KeyTtl
 	}
 	return nil
 }
 
 func (x *KVStoreOptions) GetPurgeTtl() *durationpb.Duration {
 	if x != nil {
-		return x.xxx_hidden_PurgeTtl
+		return x.PurgeTtl
 	}
 	return nil
 }
 
 func (x *KVStoreOptions) GetWriteMode() KVWriteMode {
 	if x != nil {
-		if protoimpl.X.Present(&(x.XXX_presence[0]), 10) {
-			return x.xxx_hidden_WriteMode
-		}
+		return x.WriteMode
 	}
 	return KVWriteMode_KV_WRITE_MODE_UNSPECIFIED
 }
 
 func (x *KVStoreOptions) GetPersistFailurePolicy() KVPersistFailurePolicy {
 	if x != nil {
-		if protoimpl.X.Present(&(x.XXX_presence[0]), 11) {
-			return x.xxx_hidden_PersistFailurePolicy
-		}
+		return x.PersistFailurePolicy
 	}
 	return KVPersistFailurePolicy_KV_PERSIST_FAILURE_POLICY_UNSPECIFIED
 }
 
 func (x *KVStoreOptions) GetCompression() bool {
 	if x != nil {
-		return x.xxx_hidden_Compression
+		return x.Compression
 	}
 	return false
-}
-
-func (x *KVStoreOptions) SetBucket(v string) {
-	x.xxx_hidden_Bucket = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 13)
-}
-
-func (x *KVStoreOptions) SetKeyTemplate(v string) {
-	x.xxx_hidden_KeyTemplate = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 13)
-}
-
-func (x *KVStoreOptions) SetTtl(v *durationpb.Duration) {
-	x.xxx_hidden_Ttl = v
-}
-
-func (x *KVStoreOptions) SetDescription(v string) {
-	x.xxx_hidden_Description = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 3, 13)
-}
-
-func (x *KVStoreOptions) SetMaxHistory(v int32) {
-	x.xxx_hidden_MaxHistory = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 4, 13)
-}
-
-func (x *KVStoreOptions) SetClientOnly(v bool) {
-	x.xxx_hidden_ClientOnly = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 5, 13)
-}
-
-func (x *KVStoreOptions) SetMetadata(v map[string]string) {
-	x.xxx_hidden_Metadata = v
-}
-
-func (x *KVStoreOptions) SetLimitMarkerTtl(v *durationpb.Duration) {
-	x.xxx_hidden_LimitMarkerTtl = v
-}
-
-func (x *KVStoreOptions) SetKeyTtl(v *durationpb.Duration) {
-	x.xxx_hidden_KeyTtl = v
-}
-
-func (x *KVStoreOptions) SetPurgeTtl(v *durationpb.Duration) {
-	x.xxx_hidden_PurgeTtl = v
-}
-
-func (x *KVStoreOptions) SetWriteMode(v KVWriteMode) {
-	x.xxx_hidden_WriteMode = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 10, 13)
-}
-
-func (x *KVStoreOptions) SetPersistFailurePolicy(v KVPersistFailurePolicy) {
-	x.xxx_hidden_PersistFailurePolicy = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 11, 13)
-}
-
-func (x *KVStoreOptions) SetCompression(v bool) {
-	x.xxx_hidden_Compression = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 12, 13)
-}
-
-func (x *KVStoreOptions) HasBucket() bool {
-	if x == nil {
-		return false
-	}
-	return protoimpl.X.Present(&(x.XXX_presence[0]), 0)
-}
-
-func (x *KVStoreOptions) HasKeyTemplate() bool {
-	if x == nil {
-		return false
-	}
-	return protoimpl.X.Present(&(x.XXX_presence[0]), 1)
-}
-
-func (x *KVStoreOptions) HasTtl() bool {
-	if x == nil {
-		return false
-	}
-	return x.xxx_hidden_Ttl != nil
-}
-
-func (x *KVStoreOptions) HasDescription() bool {
-	if x == nil {
-		return false
-	}
-	return protoimpl.X.Present(&(x.XXX_presence[0]), 3)
-}
-
-func (x *KVStoreOptions) HasMaxHistory() bool {
-	if x == nil {
-		return false
-	}
-	return protoimpl.X.Present(&(x.XXX_presence[0]), 4)
-}
-
-func (x *KVStoreOptions) HasClientOnly() bool {
-	if x == nil {
-		return false
-	}
-	return protoimpl.X.Present(&(x.XXX_presence[0]), 5)
-}
-
-func (x *KVStoreOptions) HasLimitMarkerTtl() bool {
-	if x == nil {
-		return false
-	}
-	return x.xxx_hidden_LimitMarkerTtl != nil
-}
-
-func (x *KVStoreOptions) HasKeyTtl() bool {
-	if x == nil {
-		return false
-	}
-	return x.xxx_hidden_KeyTtl != nil
-}
-
-func (x *KVStoreOptions) HasPurgeTtl() bool {
-	if x == nil {
-		return false
-	}
-	return x.xxx_hidden_PurgeTtl != nil
-}
-
-func (x *KVStoreOptions) HasWriteMode() bool {
-	if x == nil {
-		return false
-	}
-	return protoimpl.X.Present(&(x.XXX_presence[0]), 10)
-}
-
-func (x *KVStoreOptions) HasPersistFailurePolicy() bool {
-	if x == nil {
-		return false
-	}
-	return protoimpl.X.Present(&(x.XXX_presence[0]), 11)
-}
-
-func (x *KVStoreOptions) HasCompression() bool {
-	if x == nil {
-		return false
-	}
-	return protoimpl.X.Present(&(x.XXX_presence[0]), 12)
-}
-
-func (x *KVStoreOptions) ClearBucket() {
-	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
-	x.xxx_hidden_Bucket = nil
-}
-
-func (x *KVStoreOptions) ClearKeyTemplate() {
-	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 1)
-	x.xxx_hidden_KeyTemplate = nil
-}
-
-func (x *KVStoreOptions) ClearTtl() {
-	x.xxx_hidden_Ttl = nil
-}
-
-func (x *KVStoreOptions) ClearDescription() {
-	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 3)
-	x.xxx_hidden_Description = nil
-}
-
-func (x *KVStoreOptions) ClearMaxHistory() {
-	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 4)
-	x.xxx_hidden_MaxHistory = 0
-}
-
-func (x *KVStoreOptions) ClearClientOnly() {
-	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 5)
-	x.xxx_hidden_ClientOnly = false
-}
-
-func (x *KVStoreOptions) ClearLimitMarkerTtl() {
-	x.xxx_hidden_LimitMarkerTtl = nil
-}
-
-func (x *KVStoreOptions) ClearKeyTtl() {
-	x.xxx_hidden_KeyTtl = nil
-}
-
-func (x *KVStoreOptions) ClearPurgeTtl() {
-	x.xxx_hidden_PurgeTtl = nil
-}
-
-func (x *KVStoreOptions) ClearWriteMode() {
-	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 10)
-	x.xxx_hidden_WriteMode = KVWriteMode_KV_WRITE_MODE_UNSPECIFIED
-}
-
-func (x *KVStoreOptions) ClearPersistFailurePolicy() {
-	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 11)
-	x.xxx_hidden_PersistFailurePolicy = KVPersistFailurePolicy_KV_PERSIST_FAILURE_POLICY_UNSPECIFIED
-}
-
-func (x *KVStoreOptions) ClearCompression() {
-	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 12)
-	x.xxx_hidden_Compression = false
-}
-
-type KVStoreOptions_builder struct {
-	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
-
-	// KV bucket name (e.g., "user_profiles")
-	Bucket *string
-	// Key template with {field} placeholders resolved from the request message
-	// e.g., "user.{id}" extracts the 'id' field from the request
-	KeyTemplate *string
-	// TTL for entries — auto-expire cached data after this duration (optional)
-	Ttl *durationpb.Duration
-	// Human-readable description for the bucket (optional)
-	Description *string
-	// Number of revisions to keep per key (optional, default 1, max 64)
-	// Set > 1 to enable revision history for audit trails or versioned data
-	MaxHistory *int32
-	// If true, skip server-side auto-persist — only generate client read/write
-	// methods Use this when you want direct client access to KV without RPC
-	// involvement
-	ClientOnly *bool
-	// Bucket-specific metadata (optional).
-	Metadata map[string]string
-	// How long to keep delete markers for TTL-based expirations.
-	// Required for per-key TTL support.
-	LimitMarkerTtl *durationpb.Duration
-	// TTL applied when the generator creates a new KV key.
-	// Existing keys retain their current TTL semantics.
-	KeyTtl *durationpb.Duration
-	// TTL applied to generated KV purge helpers so delete markers expire.
-	PurgeTtl *durationpb.Duration
-	// How generated writes behave when the key already exists.
-	WriteMode *KVWriteMode
-	// Whether generated server auto-persist failures fail the RPC or are logged.
-	PersistFailurePolicy *KVPersistFailurePolicy
-	// Enable native JetStream compression for this KV bucket.
-	// This maps to the client library's bucket compression flag.
-	Compression *bool
-}
-
-func (b0 KVStoreOptions_builder) Build() *KVStoreOptions {
-	m0 := &KVStoreOptions{}
-	b, x := &b0, m0
-	_, _ = b, x
-	if b.Bucket != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 13)
-		x.xxx_hidden_Bucket = b.Bucket
-	}
-	if b.KeyTemplate != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 13)
-		x.xxx_hidden_KeyTemplate = b.KeyTemplate
-	}
-	x.xxx_hidden_Ttl = b.Ttl
-	if b.Description != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 3, 13)
-		x.xxx_hidden_Description = b.Description
-	}
-	if b.MaxHistory != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 4, 13)
-		x.xxx_hidden_MaxHistory = *b.MaxHistory
-	}
-	if b.ClientOnly != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 5, 13)
-		x.xxx_hidden_ClientOnly = *b.ClientOnly
-	}
-	x.xxx_hidden_Metadata = b.Metadata
-	x.xxx_hidden_LimitMarkerTtl = b.LimitMarkerTtl
-	x.xxx_hidden_KeyTtl = b.KeyTtl
-	x.xxx_hidden_PurgeTtl = b.PurgeTtl
-	if b.WriteMode != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 10, 13)
-		x.xxx_hidden_WriteMode = *b.WriteMode
-	}
-	if b.PersistFailurePolicy != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 11, 13)
-		x.xxx_hidden_PersistFailurePolicy = *b.PersistFailurePolicy
-	}
-	if b.Compression != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 12, 13)
-		x.xxx_hidden_Compression = *b.Compression
-	}
-	return m0
 }
 
 // Object Store options for RPC methods
@@ -1113,17 +531,24 @@ func (b0 KVStoreOptions_builder) Build() *KVStoreOptions {
 // from a NATS JetStream Object Store bucket.
 // The bucket is auto-created during service registration if it doesn't exist.
 type ObjectStoreOptions struct {
-	state                  protoimpl.MessageState `protogen:"opaque.v1"`
-	xxx_hidden_Bucket      *string                `protobuf:"bytes,1,opt,name=bucket"`
-	xxx_hidden_KeyTemplate *string                `protobuf:"bytes,2,opt,name=key_template,json=keyTemplate"`
-	xxx_hidden_Ttl         *durationpb.Duration   `protobuf:"bytes,3,opt,name=ttl"`
-	xxx_hidden_Description *string                `protobuf:"bytes,4,opt,name=description"`
-	xxx_hidden_ClientOnly  bool                   `protobuf:"varint,5,opt,name=client_only,json=clientOnly"`
-	xxx_hidden_Compression bool                   `protobuf:"varint,6,opt,name=compression"`
-	XXX_raceDetectHookData protoimpl.RaceDetectHookData
-	XXX_presence           [1]uint32
-	unknownFields          protoimpl.UnknownFields
-	sizeCache              protoimpl.SizeCache
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Object store bucket name (e.g., "firmware_binaries")
+	Bucket string `protobuf:"bytes,1,opt,name=bucket" json:"bucket,omitempty"`
+	// Key template with {field} placeholders (optional, defaults to method name)
+	KeyTemplate string `protobuf:"bytes,2,opt,name=key_template,json=keyTemplate" json:"key_template,omitempty"`
+	// TTL for objects — auto-expire after this duration (optional)
+	Ttl *durationpb.Duration `protobuf:"bytes,3,opt,name=ttl" json:"ttl,omitempty"`
+	// Human-readable description for the bucket (optional)
+	Description string `protobuf:"bytes,4,opt,name=description" json:"description,omitempty"`
+	// If true, skip server-side auto-persist — only generate client read/write
+	// methods
+	ClientOnly bool `protobuf:"varint,5,opt,name=client_only,json=clientOnly" json:"client_only,omitempty"`
+	// Enable native JetStream compression for this Object Store bucket.
+	// This maps to the client library's bucket compression flag.
+	Compression      bool `protobuf:"varint,6,opt,name=compression" json:"compression,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
+	explicitPresence [1]uint32
 }
 
 func (x *ObjectStoreOptions) Reset() {
@@ -1146,218 +571,68 @@ func (x *ObjectStoreOptions) ProtoReflect() protoreflect.Message {
 		if ms.LoadMessageInfo() == nil {
 			ms.StoreMessageInfo(mi)
 		}
-		return ms
+		return optionMessage{ms, x.explicitPresence[:]}
 	}
 	return mi.MessageOf(x)
 }
 
+// Deprecated: Use ObjectStoreOptions.ProtoReflect.Descriptor instead.
+func (*ObjectStoreOptions) Descriptor() ([]byte, []int) {
+	return file_natsmicro_options_proto_rawDescGZIP(), []int{3}
+}
+
 func (x *ObjectStoreOptions) GetBucket() string {
 	if x != nil {
-		if x.xxx_hidden_Bucket != nil {
-			return *x.xxx_hidden_Bucket
-		}
-		return ""
+		return x.Bucket
 	}
 	return ""
 }
 
 func (x *ObjectStoreOptions) GetKeyTemplate() string {
 	if x != nil {
-		if x.xxx_hidden_KeyTemplate != nil {
-			return *x.xxx_hidden_KeyTemplate
-		}
-		return ""
+		return x.KeyTemplate
 	}
 	return ""
 }
 
 func (x *ObjectStoreOptions) GetTtl() *durationpb.Duration {
 	if x != nil {
-		return x.xxx_hidden_Ttl
+		return x.Ttl
 	}
 	return nil
 }
 
 func (x *ObjectStoreOptions) GetDescription() string {
 	if x != nil {
-		if x.xxx_hidden_Description != nil {
-			return *x.xxx_hidden_Description
-		}
-		return ""
+		return x.Description
 	}
 	return ""
 }
 
 func (x *ObjectStoreOptions) GetClientOnly() bool {
 	if x != nil {
-		return x.xxx_hidden_ClientOnly
+		return x.ClientOnly
 	}
 	return false
 }
 
 func (x *ObjectStoreOptions) GetCompression() bool {
 	if x != nil {
-		return x.xxx_hidden_Compression
+		return x.Compression
 	}
 	return false
 }
 
-func (x *ObjectStoreOptions) SetBucket(v string) {
-	x.xxx_hidden_Bucket = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 6)
-}
-
-func (x *ObjectStoreOptions) SetKeyTemplate(v string) {
-	x.xxx_hidden_KeyTemplate = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 6)
-}
-
-func (x *ObjectStoreOptions) SetTtl(v *durationpb.Duration) {
-	x.xxx_hidden_Ttl = v
-}
-
-func (x *ObjectStoreOptions) SetDescription(v string) {
-	x.xxx_hidden_Description = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 3, 6)
-}
-
-func (x *ObjectStoreOptions) SetClientOnly(v bool) {
-	x.xxx_hidden_ClientOnly = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 4, 6)
-}
-
-func (x *ObjectStoreOptions) SetCompression(v bool) {
-	x.xxx_hidden_Compression = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 5, 6)
-}
-
-func (x *ObjectStoreOptions) HasBucket() bool {
-	if x == nil {
-		return false
-	}
-	return protoimpl.X.Present(&(x.XXX_presence[0]), 0)
-}
-
-func (x *ObjectStoreOptions) HasKeyTemplate() bool {
-	if x == nil {
-		return false
-	}
-	return protoimpl.X.Present(&(x.XXX_presence[0]), 1)
-}
-
-func (x *ObjectStoreOptions) HasTtl() bool {
-	if x == nil {
-		return false
-	}
-	return x.xxx_hidden_Ttl != nil
-}
-
-func (x *ObjectStoreOptions) HasDescription() bool {
-	if x == nil {
-		return false
-	}
-	return protoimpl.X.Present(&(x.XXX_presence[0]), 3)
-}
-
-func (x *ObjectStoreOptions) HasClientOnly() bool {
-	if x == nil {
-		return false
-	}
-	return protoimpl.X.Present(&(x.XXX_presence[0]), 4)
-}
-
-func (x *ObjectStoreOptions) HasCompression() bool {
-	if x == nil {
-		return false
-	}
-	return protoimpl.X.Present(&(x.XXX_presence[0]), 5)
-}
-
-func (x *ObjectStoreOptions) ClearBucket() {
-	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
-	x.xxx_hidden_Bucket = nil
-}
-
-func (x *ObjectStoreOptions) ClearKeyTemplate() {
-	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 1)
-	x.xxx_hidden_KeyTemplate = nil
-}
-
-func (x *ObjectStoreOptions) ClearTtl() {
-	x.xxx_hidden_Ttl = nil
-}
-
-func (x *ObjectStoreOptions) ClearDescription() {
-	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 3)
-	x.xxx_hidden_Description = nil
-}
-
-func (x *ObjectStoreOptions) ClearClientOnly() {
-	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 4)
-	x.xxx_hidden_ClientOnly = false
-}
-
-func (x *ObjectStoreOptions) ClearCompression() {
-	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 5)
-	x.xxx_hidden_Compression = false
-}
-
-type ObjectStoreOptions_builder struct {
-	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
-
-	// Object store bucket name (e.g., "firmware_binaries")
-	Bucket *string
-	// Key template with {field} placeholders (optional, defaults to method name)
-	KeyTemplate *string
-	// TTL for objects — auto-expire after this duration (optional)
-	Ttl *durationpb.Duration
-	// Human-readable description for the bucket (optional)
-	Description *string
-	// If true, skip server-side auto-persist — only generate client read/write
-	// methods
-	ClientOnly *bool
-	// Enable native JetStream compression for this Object Store bucket.
-	// This maps to the client library's bucket compression flag.
-	Compression *bool
-}
-
-func (b0 ObjectStoreOptions_builder) Build() *ObjectStoreOptions {
-	m0 := &ObjectStoreOptions{}
-	b, x := &b0, m0
-	_, _ = b, x
-	if b.Bucket != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 6)
-		x.xxx_hidden_Bucket = b.Bucket
-	}
-	if b.KeyTemplate != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 6)
-		x.xxx_hidden_KeyTemplate = b.KeyTemplate
-	}
-	x.xxx_hidden_Ttl = b.Ttl
-	if b.Description != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 3, 6)
-		x.xxx_hidden_Description = b.Description
-	}
-	if b.ClientOnly != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 4, 6)
-		x.xxx_hidden_ClientOnly = *b.ClientOnly
-	}
-	if b.Compression != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 5, 6)
-		x.xxx_hidden_Compression = *b.Compression
-	}
-	return m0
-}
-
 // Streaming options for fine-tuning streaming RPC behavior
 type StreamOptions struct {
-	state                  protoimpl.MessageState `protogen:"opaque.v1"`
-	xxx_hidden_MaxInflight int32                  `protobuf:"varint,1,opt,name=max_inflight,json=maxInflight"`
-	xxx_hidden_Ordered     bool                   `protobuf:"varint,2,opt,name=ordered"`
-	XXX_raceDetectHookData protoimpl.RaceDetectHookData
-	XXX_presence           [1]uint32
-	unknownFields          protoimpl.UnknownFields
-	sizeCache              protoimpl.SizeCache
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Max concurrent in-flight messages (backpressure, 0 = unlimited)
+	MaxInflight int32 `protobuf:"varint,1,opt,name=max_inflight,json=maxInflight" json:"max_inflight,omitempty"`
+	// Guarantee message ordering via sequence headers
+	Ordered          bool `protobuf:"varint,2,opt,name=ordered" json:"ordered,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
+	explicitPresence [1]uint32
 }
 
 func (x *StreamOptions) Reset() {
@@ -1380,92 +655,42 @@ func (x *StreamOptions) ProtoReflect() protoreflect.Message {
 		if ms.LoadMessageInfo() == nil {
 			ms.StoreMessageInfo(mi)
 		}
-		return ms
+		return optionMessage{ms, x.explicitPresence[:]}
 	}
 	return mi.MessageOf(x)
 }
 
+// Deprecated: Use StreamOptions.ProtoReflect.Descriptor instead.
+func (*StreamOptions) Descriptor() ([]byte, []int) {
+	return file_natsmicro_options_proto_rawDescGZIP(), []int{4}
+}
+
 func (x *StreamOptions) GetMaxInflight() int32 {
 	if x != nil {
-		return x.xxx_hidden_MaxInflight
+		return x.MaxInflight
 	}
 	return 0
 }
 
 func (x *StreamOptions) GetOrdered() bool {
 	if x != nil {
-		return x.xxx_hidden_Ordered
+		return x.Ordered
 	}
 	return false
 }
 
-func (x *StreamOptions) SetMaxInflight(v int32) {
-	x.xxx_hidden_MaxInflight = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 2)
-}
-
-func (x *StreamOptions) SetOrdered(v bool) {
-	x.xxx_hidden_Ordered = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 2)
-}
-
-func (x *StreamOptions) HasMaxInflight() bool {
-	if x == nil {
-		return false
-	}
-	return protoimpl.X.Present(&(x.XXX_presence[0]), 0)
-}
-
-func (x *StreamOptions) HasOrdered() bool {
-	if x == nil {
-		return false
-	}
-	return protoimpl.X.Present(&(x.XXX_presence[0]), 1)
-}
-
-func (x *StreamOptions) ClearMaxInflight() {
-	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
-	x.xxx_hidden_MaxInflight = 0
-}
-
-func (x *StreamOptions) ClearOrdered() {
-	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 1)
-	x.xxx_hidden_Ordered = false
-}
-
-type StreamOptions_builder struct {
-	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
-
-	// Max concurrent in-flight messages (backpressure, 0 = unlimited)
-	MaxInflight *int32
-	// Guarantee message ordering via sequence headers
-	Ordered *bool
-}
-
-func (b0 StreamOptions_builder) Build() *StreamOptions {
-	m0 := &StreamOptions{}
-	b, x := &b0, m0
-	_, _ = b, x
-	if b.MaxInflight != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 2)
-		x.xxx_hidden_MaxInflight = *b.MaxInflight
-	}
-	if b.Ordered != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 2)
-		x.xxx_hidden_Ordered = *b.Ordered
-	}
-	return m0
-}
-
 // Chunked I/O helpers for simple blob transfer over streaming RPCs.
 type ChunkedIOOptions struct {
-	state                       protoimpl.MessageState `protogen:"opaque.v1"`
-	xxx_hidden_ChunkField       *string                `protobuf:"bytes,1,opt,name=chunk_field,json=chunkField"`
-	xxx_hidden_DefaultChunkSize int32                  `protobuf:"varint,2,opt,name=default_chunk_size,json=defaultChunkSize"`
-	XXX_raceDetectHookData      protoimpl.RaceDetectHookData
-	XXX_presence                [1]uint32
-	unknownFields               protoimpl.UnknownFields
-	sizeCache                   protoimpl.SizeCache
+	state protoimpl.MessageState `protogen:"open.v1"`
+	// Name of the bytes field carrying each payload chunk.
+	ChunkField string `protobuf:"bytes,1,opt,name=chunk_field,json=chunkField" json:"chunk_field,omitempty"`
+	// Default chunk size in bytes for generated helpers.
+	// When the caller passes 0 to SendReader/SendFile, this value is used.
+	// If set to 0 in the proto option itself, defaults to 65536 (64 KB).
+	DefaultChunkSize int32 `protobuf:"varint,2,opt,name=default_chunk_size,json=defaultChunkSize" json:"default_chunk_size,omitempty"`
+	unknownFields    protoimpl.UnknownFields
+	sizeCache        protoimpl.SizeCache
+	explicitPresence [1]uint32
 }
 
 func (x *ChunkedIOOptions) Reset() {
@@ -1488,86 +713,28 @@ func (x *ChunkedIOOptions) ProtoReflect() protoreflect.Message {
 		if ms.LoadMessageInfo() == nil {
 			ms.StoreMessageInfo(mi)
 		}
-		return ms
+		return optionMessage{ms, x.explicitPresence[:]}
 	}
 	return mi.MessageOf(x)
 }
 
+// Deprecated: Use ChunkedIOOptions.ProtoReflect.Descriptor instead.
+func (*ChunkedIOOptions) Descriptor() ([]byte, []int) {
+	return file_natsmicro_options_proto_rawDescGZIP(), []int{5}
+}
+
 func (x *ChunkedIOOptions) GetChunkField() string {
 	if x != nil {
-		if x.xxx_hidden_ChunkField != nil {
-			return *x.xxx_hidden_ChunkField
-		}
-		return ""
+		return x.ChunkField
 	}
 	return ""
 }
 
 func (x *ChunkedIOOptions) GetDefaultChunkSize() int32 {
 	if x != nil {
-		return x.xxx_hidden_DefaultChunkSize
+		return x.DefaultChunkSize
 	}
 	return 0
-}
-
-func (x *ChunkedIOOptions) SetChunkField(v string) {
-	x.xxx_hidden_ChunkField = &v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 0, 2)
-}
-
-func (x *ChunkedIOOptions) SetDefaultChunkSize(v int32) {
-	x.xxx_hidden_DefaultChunkSize = v
-	protoimpl.X.SetPresent(&(x.XXX_presence[0]), 1, 2)
-}
-
-func (x *ChunkedIOOptions) HasChunkField() bool {
-	if x == nil {
-		return false
-	}
-	return protoimpl.X.Present(&(x.XXX_presence[0]), 0)
-}
-
-func (x *ChunkedIOOptions) HasDefaultChunkSize() bool {
-	if x == nil {
-		return false
-	}
-	return protoimpl.X.Present(&(x.XXX_presence[0]), 1)
-}
-
-func (x *ChunkedIOOptions) ClearChunkField() {
-	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 0)
-	x.xxx_hidden_ChunkField = nil
-}
-
-func (x *ChunkedIOOptions) ClearDefaultChunkSize() {
-	protoimpl.X.ClearPresent(&(x.XXX_presence[0]), 1)
-	x.xxx_hidden_DefaultChunkSize = 0
-}
-
-type ChunkedIOOptions_builder struct {
-	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
-
-	// Name of the bytes field carrying each payload chunk.
-	ChunkField *string
-	// Default chunk size in bytes for generated helpers.
-	// When the caller passes 0 to SendReader/SendFile, this value is used.
-	// If set to 0 in the proto option itself, defaults to 65536 (64 KB).
-	DefaultChunkSize *int32
-}
-
-func (b0 ChunkedIOOptions_builder) Build() *ChunkedIOOptions {
-	m0 := &ChunkedIOOptions{}
-	b, x := &b0, m0
-	_, _ = b, x
-	if b.ChunkField != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 0, 2)
-		x.xxx_hidden_ChunkField = b.ChunkField
-	}
-	if b.DefaultChunkSize != nil {
-		protoimpl.X.SetPresentNonAtomic(&(x.XXX_presence[0]), 1, 2)
-		x.xxx_hidden_DefaultChunkSize = *b.DefaultChunkSize
-	}
-	return m0
 }
 
 var file_natsmicro_options_proto_extTypes = []protoimpl.ExtensionInfo{
@@ -1725,6 +892,18 @@ const file_natsmicro_options_proto_rawDesc = "" +
 	"\n" +
 	"chunked_io\x12\x1e.google.protobuf.MethodOptions\x18ֆ\x03 \x01(\v2\x1b.natsmicro.ChunkedIOOptionsR\tchunkedIoBAZ7github.com/franchb/protoc-gen-nats-micro/gen/nats/micro\x92\x03\x05\xd2>\x02\x10\x03b\beditionsp\xea\a"
 
+var (
+	file_natsmicro_options_proto_rawDescOnce sync.Once
+	file_natsmicro_options_proto_rawDescData []byte
+)
+
+func file_natsmicro_options_proto_rawDescGZIP() []byte {
+	file_natsmicro_options_proto_rawDescOnce.Do(func() {
+		file_natsmicro_options_proto_rawDescData = protoimpl.X.CompressGZIP(unsafe.Slice(unsafe.StringData(file_natsmicro_options_proto_rawDesc), len(file_natsmicro_options_proto_rawDesc)))
+	})
+	return file_natsmicro_options_proto_rawDescData
+}
+
 var file_natsmicro_options_proto_enumTypes = make([]protoimpl.EnumInfo, 2)
 var file_natsmicro_options_proto_msgTypes = make([]protoimpl.MessageInfo, 9)
 var file_natsmicro_options_proto_goTypes = []any{
@@ -1799,4 +978,643 @@ func file_natsmicro_options_proto_init() {
 	File_natsmicro_options_proto = out.File
 	file_natsmicro_options_proto_goTypes = nil
 	file_natsmicro_options_proto_depIdxs = nil
+}
+
+type ServiceOptions_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	// The NATS subject prefix for all endpoints in this service
+	// Optional: defaults to snake_case of service name (e.g., "product_service")
+	SubjectPrefix *string
+	// Service name (optional, defaults to snake_case of service name)
+	Name *string
+	// Service version (optional, defaults to "1.0.0")
+	Version *string
+	// Service description (optional)
+	Description *string
+	// Service metadata (optional, key-value pairs for service discovery)
+	Metadata map[string]string
+	// Request timeout (optional, 0 means no timeout)
+	// This is the default timeout for all endpoints in this service
+	Timeout *durationpb.Duration
+	// Skip code generation for this service (optional, defaults to false)
+	// Set to true to exclude this service from NATS micro generation
+	Skip *bool
+	// Use JSON encoding instead of binary protobuf (optional, defaults to false)
+	// When true, messages are marshaled/unmarshaled using protojson
+	// (human-readable) When false (default), messages use binary protobuf
+	// encoding (more efficient)
+	Json *bool
+	// Custom application-specific error codes (e.g., "ORDER_EXPIRED",
+	// "PAYMENT_FAILED") These are generated as additional constants,
+	// constructors, and checkers alongside the 7 built-in error codes
+	// (INVALID_ARGUMENT, NOT_FOUND, etc.)
+	ErrorCodes []string
+	// Disable queue subscriptions for this service's grouped endpoints.
+	// When true, the generated service registers plain subscriptions instead of
+	// queue subscriptions.
+	QueueGroupDisabled *bool
+}
+
+func (x *ServiceOptions) SetSubjectPrefix(v string) {
+	x.SubjectPrefix = v
+	optionPresence(x.explicitPresence[:]).set(0)
+}
+func (x *ServiceOptions) HasSubjectPrefix() bool {
+	return x != nil && (x.SubjectPrefix != "" || optionPresence(x.explicitPresence[:]).has(0))
+}
+func (x *ServiceOptions) ClearSubjectPrefix() {
+	x.SubjectPrefix = ""
+	optionPresence(x.explicitPresence[:]).clear(0)
+}
+
+func (x *ServiceOptions) SetName(v string) {
+	x.Name = v
+	optionPresence(x.explicitPresence[:]).set(1)
+}
+func (x *ServiceOptions) HasName() bool {
+	return x != nil && (x.Name != "" || optionPresence(x.explicitPresence[:]).has(1))
+}
+func (x *ServiceOptions) ClearName() { x.Name = ""; optionPresence(x.explicitPresence[:]).clear(1) }
+
+func (x *ServiceOptions) SetVersion(v string) {
+	x.Version = v
+	optionPresence(x.explicitPresence[:]).set(2)
+}
+func (x *ServiceOptions) HasVersion() bool {
+	return x != nil && (x.Version != "" || optionPresence(x.explicitPresence[:]).has(2))
+}
+func (x *ServiceOptions) ClearVersion() {
+	x.Version = ""
+	optionPresence(x.explicitPresence[:]).clear(2)
+}
+
+func (x *ServiceOptions) SetDescription(v string) {
+	x.Description = v
+	optionPresence(x.explicitPresence[:]).set(3)
+}
+func (x *ServiceOptions) HasDescription() bool {
+	return x != nil && (x.Description != "" || optionPresence(x.explicitPresence[:]).has(3))
+}
+func (x *ServiceOptions) ClearDescription() {
+	x.Description = ""
+	optionPresence(x.explicitPresence[:]).clear(3)
+}
+
+func (x *ServiceOptions) SetMetadata(v map[string]string) {
+	x.Metadata = v
+}
+
+func (x *ServiceOptions) SetTimeout(v *durationpb.Duration) {
+	x.Timeout = v
+}
+func (x *ServiceOptions) HasTimeout() bool { return x != nil && x.Timeout != nil }
+func (x *ServiceOptions) ClearTimeout()    { x.Timeout = nil }
+
+func (x *ServiceOptions) SetSkip(v bool) {
+	x.Skip = v
+	optionPresence(x.explicitPresence[:]).set(6)
+}
+func (x *ServiceOptions) HasSkip() bool {
+	return x != nil && (x.Skip != false || optionPresence(x.explicitPresence[:]).has(6))
+}
+func (x *ServiceOptions) ClearSkip() { x.Skip = false; optionPresence(x.explicitPresence[:]).clear(6) }
+
+func (x *ServiceOptions) SetJson(v bool) {
+	x.Json = v
+	optionPresence(x.explicitPresence[:]).set(7)
+}
+func (x *ServiceOptions) HasJson() bool {
+	return x != nil && (x.Json != false || optionPresence(x.explicitPresence[:]).has(7))
+}
+func (x *ServiceOptions) ClearJson() { x.Json = false; optionPresence(x.explicitPresence[:]).clear(7) }
+
+func (x *ServiceOptions) SetErrorCodes(v []string) {
+	x.ErrorCodes = v
+}
+
+func (x *ServiceOptions) SetQueueGroupDisabled(v bool) {
+	x.QueueGroupDisabled = v
+	optionPresence(x.explicitPresence[:]).set(9)
+}
+func (x *ServiceOptions) HasQueueGroupDisabled() bool {
+	return x != nil && (x.QueueGroupDisabled != false || optionPresence(x.explicitPresence[:]).has(9))
+}
+func (x *ServiceOptions) ClearQueueGroupDisabled() {
+	x.QueueGroupDisabled = false
+	optionPresence(x.explicitPresence[:]).clear(9)
+}
+
+func (b ServiceOptions_builder) Build() *ServiceOptions {
+	x := new(ServiceOptions)
+	if b.SubjectPrefix != nil {
+		x.SetSubjectPrefix(*b.SubjectPrefix)
+	}
+	if b.Name != nil {
+		x.SetName(*b.Name)
+	}
+	if b.Version != nil {
+		x.SetVersion(*b.Version)
+	}
+	if b.Description != nil {
+		x.SetDescription(*b.Description)
+	}
+	x.Metadata = b.Metadata
+	x.Timeout = b.Timeout
+	if b.Skip != nil {
+		x.SetSkip(*b.Skip)
+	}
+	if b.Json != nil {
+		x.SetJson(*b.Json)
+	}
+	x.ErrorCodes = b.ErrorCodes
+	if b.QueueGroupDisabled != nil {
+		x.SetQueueGroupDisabled(*b.QueueGroupDisabled)
+	}
+	return x
+}
+
+type EndpointOptions_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	// Request timeout (optional, 0 means use service default)
+	// Overrides the service-level timeout for this specific endpoint
+	Timeout *durationpb.Duration
+	// Skip code generation for this endpoint (optional, defaults to false)
+	// Set to true to exclude this specific endpoint from NATS micro generation
+	Skip *bool
+	// Endpoint metadata (optional, key-value pairs for endpoint-specific
+	// metadata) This metadata is passed to the NATS micro endpoint registration
+	Metadata map[string]string
+	// Disable queue subscriptions for this endpoint.
+	QueueGroupDisabled *bool
+	// Subscription pending message limit for this endpoint.
+	// Use -1 for no limit, 0 to keep the library default.
+	PendingMsgLimit *int32
+	// Subscription pending byte limit for this endpoint.
+	// Use -1 for no limit, 0 to keep the library default.
+	PendingBytesLimit *int32
+}
+
+func (x *EndpointOptions) SetTimeout(v *durationpb.Duration) {
+	x.Timeout = v
+}
+func (x *EndpointOptions) HasTimeout() bool { return x != nil && x.Timeout != nil }
+func (x *EndpointOptions) ClearTimeout()    { x.Timeout = nil }
+
+func (x *EndpointOptions) SetSkip(v bool) {
+	x.Skip = v
+	optionPresence(x.explicitPresence[:]).set(1)
+}
+func (x *EndpointOptions) HasSkip() bool {
+	return x != nil && (x.Skip != false || optionPresence(x.explicitPresence[:]).has(1))
+}
+func (x *EndpointOptions) ClearSkip() { x.Skip = false; optionPresence(x.explicitPresence[:]).clear(1) }
+
+func (x *EndpointOptions) SetMetadata(v map[string]string) {
+	x.Metadata = v
+}
+
+func (x *EndpointOptions) SetQueueGroupDisabled(v bool) {
+	x.QueueGroupDisabled = v
+	optionPresence(x.explicitPresence[:]).set(3)
+}
+func (x *EndpointOptions) HasQueueGroupDisabled() bool {
+	return x != nil && (x.QueueGroupDisabled != false || optionPresence(x.explicitPresence[:]).has(3))
+}
+func (x *EndpointOptions) ClearQueueGroupDisabled() {
+	x.QueueGroupDisabled = false
+	optionPresence(x.explicitPresence[:]).clear(3)
+}
+
+func (x *EndpointOptions) SetPendingMsgLimit(v int32) {
+	x.PendingMsgLimit = v
+	optionPresence(x.explicitPresence[:]).set(4)
+}
+func (x *EndpointOptions) HasPendingMsgLimit() bool {
+	return x != nil && (x.PendingMsgLimit != 0 || optionPresence(x.explicitPresence[:]).has(4))
+}
+func (x *EndpointOptions) ClearPendingMsgLimit() {
+	x.PendingMsgLimit = 0
+	optionPresence(x.explicitPresence[:]).clear(4)
+}
+
+func (x *EndpointOptions) SetPendingBytesLimit(v int32) {
+	x.PendingBytesLimit = v
+	optionPresence(x.explicitPresence[:]).set(5)
+}
+func (x *EndpointOptions) HasPendingBytesLimit() bool {
+	return x != nil && (x.PendingBytesLimit != 0 || optionPresence(x.explicitPresence[:]).has(5))
+}
+func (x *EndpointOptions) ClearPendingBytesLimit() {
+	x.PendingBytesLimit = 0
+	optionPresence(x.explicitPresence[:]).clear(5)
+}
+
+func (b EndpointOptions_builder) Build() *EndpointOptions {
+	x := new(EndpointOptions)
+	x.Timeout = b.Timeout
+	if b.Skip != nil {
+		x.SetSkip(*b.Skip)
+	}
+	x.Metadata = b.Metadata
+	if b.QueueGroupDisabled != nil {
+		x.SetQueueGroupDisabled(*b.QueueGroupDisabled)
+	}
+	if b.PendingMsgLimit != nil {
+		x.SetPendingMsgLimit(*b.PendingMsgLimit)
+	}
+	if b.PendingBytesLimit != nil {
+		x.SetPendingBytesLimit(*b.PendingBytesLimit)
+	}
+	return x
+}
+
+type KVStoreOptions_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	// KV bucket name (e.g., "user_profiles")
+	Bucket *string
+	// Key template with {field} placeholders resolved from the request message
+	// e.g., "user.{id}" extracts the 'id' field from the request
+	KeyTemplate *string
+	// TTL for entries — auto-expire cached data after this duration (optional)
+	Ttl *durationpb.Duration
+	// Human-readable description for the bucket (optional)
+	Description *string
+	// Number of revisions to keep per key (optional, default 1, max 64)
+	// Set > 1 to enable revision history for audit trails or versioned data
+	MaxHistory *int32
+	// If true, skip server-side auto-persist — only generate client read/write
+	// methods Use this when you want direct client access to KV without RPC
+	// involvement
+	ClientOnly *bool
+	// Bucket-specific metadata (optional).
+	Metadata map[string]string
+	// How long to keep delete markers for TTL-based expirations.
+	// Required for per-key TTL support.
+	LimitMarkerTtl *durationpb.Duration
+	// TTL applied when the generator creates a new KV key.
+	// Existing keys retain their current TTL semantics.
+	KeyTtl *durationpb.Duration
+	// TTL applied to generated KV purge helpers so delete markers expire.
+	PurgeTtl *durationpb.Duration
+	// How generated writes behave when the key already exists.
+	WriteMode *KVWriteMode
+	// Whether generated server auto-persist failures fail the RPC or are logged.
+	PersistFailurePolicy *KVPersistFailurePolicy
+	// Enable native JetStream compression for this KV bucket.
+	// This maps to the client library's bucket compression flag.
+	Compression *bool
+}
+
+func (x *KVStoreOptions) SetBucket(v string) {
+	x.Bucket = v
+	optionPresence(x.explicitPresence[:]).set(0)
+}
+func (x *KVStoreOptions) HasBucket() bool {
+	return x != nil && (x.Bucket != "" || optionPresence(x.explicitPresence[:]).has(0))
+}
+func (x *KVStoreOptions) ClearBucket() { x.Bucket = ""; optionPresence(x.explicitPresence[:]).clear(0) }
+
+func (x *KVStoreOptions) SetKeyTemplate(v string) {
+	x.KeyTemplate = v
+	optionPresence(x.explicitPresence[:]).set(1)
+}
+func (x *KVStoreOptions) HasKeyTemplate() bool {
+	return x != nil && (x.KeyTemplate != "" || optionPresence(x.explicitPresence[:]).has(1))
+}
+func (x *KVStoreOptions) ClearKeyTemplate() {
+	x.KeyTemplate = ""
+	optionPresence(x.explicitPresence[:]).clear(1)
+}
+
+func (x *KVStoreOptions) SetTtl(v *durationpb.Duration) {
+	x.Ttl = v
+}
+func (x *KVStoreOptions) HasTtl() bool { return x != nil && x.Ttl != nil }
+func (x *KVStoreOptions) ClearTtl()    { x.Ttl = nil }
+
+func (x *KVStoreOptions) SetDescription(v string) {
+	x.Description = v
+	optionPresence(x.explicitPresence[:]).set(3)
+}
+func (x *KVStoreOptions) HasDescription() bool {
+	return x != nil && (x.Description != "" || optionPresence(x.explicitPresence[:]).has(3))
+}
+func (x *KVStoreOptions) ClearDescription() {
+	x.Description = ""
+	optionPresence(x.explicitPresence[:]).clear(3)
+}
+
+func (x *KVStoreOptions) SetMaxHistory(v int32) {
+	x.MaxHistory = v
+	optionPresence(x.explicitPresence[:]).set(4)
+}
+func (x *KVStoreOptions) HasMaxHistory() bool {
+	return x != nil && (x.MaxHistory != 0 || optionPresence(x.explicitPresence[:]).has(4))
+}
+func (x *KVStoreOptions) ClearMaxHistory() {
+	x.MaxHistory = 0
+	optionPresence(x.explicitPresence[:]).clear(4)
+}
+
+func (x *KVStoreOptions) SetClientOnly(v bool) {
+	x.ClientOnly = v
+	optionPresence(x.explicitPresence[:]).set(5)
+}
+func (x *KVStoreOptions) HasClientOnly() bool {
+	return x != nil && (x.ClientOnly != false || optionPresence(x.explicitPresence[:]).has(5))
+}
+func (x *KVStoreOptions) ClearClientOnly() {
+	x.ClientOnly = false
+	optionPresence(x.explicitPresence[:]).clear(5)
+}
+
+func (x *KVStoreOptions) SetMetadata(v map[string]string) {
+	x.Metadata = v
+}
+
+func (x *KVStoreOptions) SetLimitMarkerTtl(v *durationpb.Duration) {
+	x.LimitMarkerTtl = v
+}
+func (x *KVStoreOptions) HasLimitMarkerTtl() bool { return x != nil && x.LimitMarkerTtl != nil }
+func (x *KVStoreOptions) ClearLimitMarkerTtl()    { x.LimitMarkerTtl = nil }
+
+func (x *KVStoreOptions) SetKeyTtl(v *durationpb.Duration) {
+	x.KeyTtl = v
+}
+func (x *KVStoreOptions) HasKeyTtl() bool { return x != nil && x.KeyTtl != nil }
+func (x *KVStoreOptions) ClearKeyTtl()    { x.KeyTtl = nil }
+
+func (x *KVStoreOptions) SetPurgeTtl(v *durationpb.Duration) {
+	x.PurgeTtl = v
+}
+func (x *KVStoreOptions) HasPurgeTtl() bool { return x != nil && x.PurgeTtl != nil }
+func (x *KVStoreOptions) ClearPurgeTtl()    { x.PurgeTtl = nil }
+
+func (x *KVStoreOptions) SetWriteMode(v KVWriteMode) {
+	x.WriteMode = v
+	optionPresence(x.explicitPresence[:]).set(10)
+}
+func (x *KVStoreOptions) HasWriteMode() bool {
+	return x != nil && (x.WriteMode != 0 || optionPresence(x.explicitPresence[:]).has(10))
+}
+func (x *KVStoreOptions) ClearWriteMode() {
+	x.WriteMode = 0
+	optionPresence(x.explicitPresence[:]).clear(10)
+}
+
+func (x *KVStoreOptions) SetPersistFailurePolicy(v KVPersistFailurePolicy) {
+	x.PersistFailurePolicy = v
+	optionPresence(x.explicitPresence[:]).set(11)
+}
+func (x *KVStoreOptions) HasPersistFailurePolicy() bool {
+	return x != nil && (x.PersistFailurePolicy != 0 || optionPresence(x.explicitPresence[:]).has(11))
+}
+func (x *KVStoreOptions) ClearPersistFailurePolicy() {
+	x.PersistFailurePolicy = 0
+	optionPresence(x.explicitPresence[:]).clear(11)
+}
+
+func (x *KVStoreOptions) SetCompression(v bool) {
+	x.Compression = v
+	optionPresence(x.explicitPresence[:]).set(12)
+}
+func (x *KVStoreOptions) HasCompression() bool {
+	return x != nil && (x.Compression != false || optionPresence(x.explicitPresence[:]).has(12))
+}
+func (x *KVStoreOptions) ClearCompression() {
+	x.Compression = false
+	optionPresence(x.explicitPresence[:]).clear(12)
+}
+
+func (b KVStoreOptions_builder) Build() *KVStoreOptions {
+	x := new(KVStoreOptions)
+	if b.Bucket != nil {
+		x.SetBucket(*b.Bucket)
+	}
+	if b.KeyTemplate != nil {
+		x.SetKeyTemplate(*b.KeyTemplate)
+	}
+	x.Ttl = b.Ttl
+	if b.Description != nil {
+		x.SetDescription(*b.Description)
+	}
+	if b.MaxHistory != nil {
+		x.SetMaxHistory(*b.MaxHistory)
+	}
+	if b.ClientOnly != nil {
+		x.SetClientOnly(*b.ClientOnly)
+	}
+	x.Metadata = b.Metadata
+	x.LimitMarkerTtl = b.LimitMarkerTtl
+	x.KeyTtl = b.KeyTtl
+	x.PurgeTtl = b.PurgeTtl
+	if b.WriteMode != nil {
+		x.SetWriteMode(*b.WriteMode)
+	}
+	if b.PersistFailurePolicy != nil {
+		x.SetPersistFailurePolicy(*b.PersistFailurePolicy)
+	}
+	if b.Compression != nil {
+		x.SetCompression(*b.Compression)
+	}
+	return x
+}
+
+type ObjectStoreOptions_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	// Object store bucket name (e.g., "firmware_binaries")
+	Bucket *string
+	// Key template with {field} placeholders (optional, defaults to method name)
+	KeyTemplate *string
+	// TTL for objects — auto-expire after this duration (optional)
+	Ttl *durationpb.Duration
+	// Human-readable description for the bucket (optional)
+	Description *string
+	// If true, skip server-side auto-persist — only generate client read/write
+	// methods
+	ClientOnly *bool
+	// Enable native JetStream compression for this Object Store bucket.
+	// This maps to the client library's bucket compression flag.
+	Compression *bool
+}
+
+func (x *ObjectStoreOptions) SetBucket(v string) {
+	x.Bucket = v
+	optionPresence(x.explicitPresence[:]).set(0)
+}
+func (x *ObjectStoreOptions) HasBucket() bool {
+	return x != nil && (x.Bucket != "" || optionPresence(x.explicitPresence[:]).has(0))
+}
+func (x *ObjectStoreOptions) ClearBucket() {
+	x.Bucket = ""
+	optionPresence(x.explicitPresence[:]).clear(0)
+}
+
+func (x *ObjectStoreOptions) SetKeyTemplate(v string) {
+	x.KeyTemplate = v
+	optionPresence(x.explicitPresence[:]).set(1)
+}
+func (x *ObjectStoreOptions) HasKeyTemplate() bool {
+	return x != nil && (x.KeyTemplate != "" || optionPresence(x.explicitPresence[:]).has(1))
+}
+func (x *ObjectStoreOptions) ClearKeyTemplate() {
+	x.KeyTemplate = ""
+	optionPresence(x.explicitPresence[:]).clear(1)
+}
+
+func (x *ObjectStoreOptions) SetTtl(v *durationpb.Duration) {
+	x.Ttl = v
+}
+func (x *ObjectStoreOptions) HasTtl() bool { return x != nil && x.Ttl != nil }
+func (x *ObjectStoreOptions) ClearTtl()    { x.Ttl = nil }
+
+func (x *ObjectStoreOptions) SetDescription(v string) {
+	x.Description = v
+	optionPresence(x.explicitPresence[:]).set(3)
+}
+func (x *ObjectStoreOptions) HasDescription() bool {
+	return x != nil && (x.Description != "" || optionPresence(x.explicitPresence[:]).has(3))
+}
+func (x *ObjectStoreOptions) ClearDescription() {
+	x.Description = ""
+	optionPresence(x.explicitPresence[:]).clear(3)
+}
+
+func (x *ObjectStoreOptions) SetClientOnly(v bool) {
+	x.ClientOnly = v
+	optionPresence(x.explicitPresence[:]).set(4)
+}
+func (x *ObjectStoreOptions) HasClientOnly() bool {
+	return x != nil && (x.ClientOnly != false || optionPresence(x.explicitPresence[:]).has(4))
+}
+func (x *ObjectStoreOptions) ClearClientOnly() {
+	x.ClientOnly = false
+	optionPresence(x.explicitPresence[:]).clear(4)
+}
+
+func (x *ObjectStoreOptions) SetCompression(v bool) {
+	x.Compression = v
+	optionPresence(x.explicitPresence[:]).set(5)
+}
+func (x *ObjectStoreOptions) HasCompression() bool {
+	return x != nil && (x.Compression != false || optionPresence(x.explicitPresence[:]).has(5))
+}
+func (x *ObjectStoreOptions) ClearCompression() {
+	x.Compression = false
+	optionPresence(x.explicitPresence[:]).clear(5)
+}
+
+func (b ObjectStoreOptions_builder) Build() *ObjectStoreOptions {
+	x := new(ObjectStoreOptions)
+	if b.Bucket != nil {
+		x.SetBucket(*b.Bucket)
+	}
+	if b.KeyTemplate != nil {
+		x.SetKeyTemplate(*b.KeyTemplate)
+	}
+	x.Ttl = b.Ttl
+	if b.Description != nil {
+		x.SetDescription(*b.Description)
+	}
+	if b.ClientOnly != nil {
+		x.SetClientOnly(*b.ClientOnly)
+	}
+	if b.Compression != nil {
+		x.SetCompression(*b.Compression)
+	}
+	return x
+}
+
+type StreamOptions_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	// Max concurrent in-flight messages (backpressure, 0 = unlimited)
+	MaxInflight *int32
+	// Guarantee message ordering via sequence headers
+	Ordered *bool
+}
+
+func (x *StreamOptions) SetMaxInflight(v int32) {
+	x.MaxInflight = v
+	optionPresence(x.explicitPresence[:]).set(0)
+}
+func (x *StreamOptions) HasMaxInflight() bool {
+	return x != nil && (x.MaxInflight != 0 || optionPresence(x.explicitPresence[:]).has(0))
+}
+func (x *StreamOptions) ClearMaxInflight() {
+	x.MaxInflight = 0
+	optionPresence(x.explicitPresence[:]).clear(0)
+}
+
+func (x *StreamOptions) SetOrdered(v bool) {
+	x.Ordered = v
+	optionPresence(x.explicitPresence[:]).set(1)
+}
+func (x *StreamOptions) HasOrdered() bool {
+	return x != nil && (x.Ordered != false || optionPresence(x.explicitPresence[:]).has(1))
+}
+func (x *StreamOptions) ClearOrdered() {
+	x.Ordered = false
+	optionPresence(x.explicitPresence[:]).clear(1)
+}
+
+func (b StreamOptions_builder) Build() *StreamOptions {
+	x := new(StreamOptions)
+	if b.MaxInflight != nil {
+		x.SetMaxInflight(*b.MaxInflight)
+	}
+	if b.Ordered != nil {
+		x.SetOrdered(*b.Ordered)
+	}
+	return x
+}
+
+type ChunkedIOOptions_builder struct {
+	_ [0]func() // Prevents comparability and use of unkeyed literals for the builder.
+
+	// Name of the bytes field carrying each payload chunk.
+	ChunkField *string
+	// Default chunk size in bytes for generated helpers.
+	// When the caller passes 0 to SendReader/SendFile, this value is used.
+	// If set to 0 in the proto option itself, defaults to 65536 (64 KB).
+	DefaultChunkSize *int32
+}
+
+func (x *ChunkedIOOptions) SetChunkField(v string) {
+	x.ChunkField = v
+	optionPresence(x.explicitPresence[:]).set(0)
+}
+func (x *ChunkedIOOptions) HasChunkField() bool {
+	return x != nil && (x.ChunkField != "" || optionPresence(x.explicitPresence[:]).has(0))
+}
+func (x *ChunkedIOOptions) ClearChunkField() {
+	x.ChunkField = ""
+	optionPresence(x.explicitPresence[:]).clear(0)
+}
+
+func (x *ChunkedIOOptions) SetDefaultChunkSize(v int32) {
+	x.DefaultChunkSize = v
+	optionPresence(x.explicitPresence[:]).set(1)
+}
+func (x *ChunkedIOOptions) HasDefaultChunkSize() bool {
+	return x != nil && (x.DefaultChunkSize != 0 || optionPresence(x.explicitPresence[:]).has(1))
+}
+func (x *ChunkedIOOptions) ClearDefaultChunkSize() {
+	x.DefaultChunkSize = 0
+	optionPresence(x.explicitPresence[:]).clear(1)
+}
+
+func (b ChunkedIOOptions_builder) Build() *ChunkedIOOptions {
+	x := new(ChunkedIOOptions)
+	if b.ChunkField != nil {
+		x.SetChunkField(*b.ChunkField)
+	}
+	if b.DefaultChunkSize != nil {
+		x.SetDefaultChunkSize(*b.DefaultChunkSize)
+	}
+	return x
 }

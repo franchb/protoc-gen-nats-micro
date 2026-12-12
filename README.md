@@ -111,7 +111,7 @@ go install github.com/franchb/protoc-gen-nats-micro/tools/protoc-gen-nats-micro@
 
 Copy [`extensions/proto/natsmicro/options.proto`](extensions/proto/natsmicro/options.proto) to `protos/natsmicro/options.proto` in your project. Service files keep `import "natsmicro/options.proto";`.
 
-That file is edition 2026 and sets `API_OPAQUE`. Go code generated from it is opaque. Regenerating it needs the Buf and `protoc-gen-go` versions above.
+That file uses edition 2026 and sets `API_OPAQUE`. Its published Go package supports the edition builders and accessors alongside the direct option fields used before v0.3. Use setters or builders when an explicitly present zero matters. Both APIs read the same message and extension descriptor. Regenerate the binding with `task generate:extensions` and the Buf and `protoc-gen-go` versions above.
 
 ### Generate and run the Go example
 

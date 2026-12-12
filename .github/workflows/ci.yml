@@ -49,6 +49,14 @@ jobs:
           echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
           "$RUNNER_TEMP/buf" --version
 
+      - name: Check published Go option bindings
+        run: |
+          go install google.golang.org/protobuf/cmd/protoc-gen-go@v1.37.0-rc.1
+          (cd extensions/proto && buf generate --template buf.gen.yaml --path natsmicro/options.proto)
+          git diff --exit-code -- gen/nats/micro/options.pb.go
+          go test -race ./gen/nats/micro
+          go test -race -tags protoopaque ./gen/nats/micro
+
       - name: Run tests with coverage
         working-directory: tools/protoc-gen-nats-micro
         run: go test -race -count=1 -coverprofile=coverage.out ./...
