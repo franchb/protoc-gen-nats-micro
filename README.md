@@ -39,7 +39,7 @@ Generate Go with:
 | Tool | Version |
 | --- | --- |
 | Go | 1.27.0 or later |
-| Buf | 1.75.0 or later (edition 2026 and well-known types at Protobuf 36.2) |
+| Buf | 1.76.0 for regeneration in CI |
 | `protoc-gen-go` | v1.37.0-rc.1 or a later release that supports edition 2026. v1.36 stops at edition 2024. |
 | `google.golang.org/protobuf` | v1.37.0-rc.1, the module this repo requires |
 
@@ -93,7 +93,7 @@ The example Buf config also emits gRPC, a REST gateway, and OpenAPI so the demo 
 ### Prerequisites
 
 - Go 1.27.0 or later
-- [Buf](https://buf.build/docs/installation) 1.75.0 or later
+- [Buf](https://buf.build/docs/installation) 1.76.0
 - `protoc-gen-go` v1.37.0-rc.1
 - NATS server (Docker or local)
 - [Task](https://taskfile.dev) if you want the repo commands
@@ -120,7 +120,7 @@ That file uses edition 2026 and sets `API_OPAQUE`. Its published Go package supp
 task generate:go
 
 # terminal 1
-docker run --rm -p 4222:4222 nats
+docker run --rm -p 4222:4222 nats:2.15.3
 
 # terminal 2
 go run examples/complex-go/server.go
