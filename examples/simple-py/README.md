@@ -6,20 +6,17 @@ This example demonstrates using `protoc-gen-nats-micro` to generate Python code 
 
 - Python 3.10 or higher
 - NATS Server running on `localhost:4222`
-- Buf CLI installed
+- Go, Buf CLI and the protobuf compiler (`protoc` 36.2 or later) on your path
 
 ## Setup
 
-1. Install Python dependencies:
-```bash
-cd examples/simple-py
-python -m pip install -r requirements.txt
-```
+From the repository root, run `task test:python` to generate and test the Python modules in the example's virtual environment. For a manual setup, activate a virtual environment and run the following commands from the repository root.
 
-2. Generate the code:
 ```bash
-# From the root of the repository
+python -m pip install -r examples/simple-py/requirements.txt
+go build -C tools/protoc-gen-nats-micro -o protoc-gen-nats-micro .
 buf generate --template examples/buf-configs/buf.gen.py.yaml
+python -m unittest discover -s examples/simple-py
 ```
 
 This generates:
@@ -32,17 +29,16 @@ This generates:
 ### Start the Server
 
 ```bash
-cd examples/simple-py
-python server.py
+task run:python:server
 ```
 
 You should see:
 ```
 Connected to NATS
 ExampleService registered and running
-Service name: ExampleService
+Service ID: <generated id>
+Service name: example_service
 Service version: 1.0.0
-Service description: ExampleService
 
 Server is running. Press Ctrl+C to stop.
 ```
@@ -52,8 +48,7 @@ Server is running. Press Ctrl+C to stop.
 In another terminal:
 
 ```bash
-cd examples/simple-py
-python client.py
+task run:python:client
 ```
 
 You should see the client making requests and receiving responses:

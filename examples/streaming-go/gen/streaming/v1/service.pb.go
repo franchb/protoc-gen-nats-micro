@@ -10,7 +10,6 @@ import (
 	_ "github.com/franchb/protoc-gen-nats-micro/gen/nats/micro"
 	protoreflect "google.golang.org/protobuf/reflect/protoreflect"
 	protoimpl "google.golang.org/protobuf/runtime/protoimpl"
-	_ "google.golang.org/protobuf/types/gofeaturespb"
 	reflect "reflect"
 	unsafe "unsafe"
 )
@@ -749,7 +748,7 @@ var File_streaming_v1_service_proto protoreflect.FileDescriptor
 
 const file_streaming_v1_service_proto_rawDesc = "" +
 	"\n" +
-	"\x1astreaming/v1/service.proto\x12\fstreaming.v1\x1a!google/protobuf/go_features.proto\x1a\x17natsmicro/options.proto\"'\n" +
+	"\x1astreaming/v1/service.proto\x12\fstreaming.v1\x1a\x17natsmicro/options.proto\"'\n" +
 	"\vPingRequest\x12\x18\n" +
 	"\apayload\x18\x01 \x01(\tR\apayload\"F\n" +
 	"\fPingResponse\x12\x18\n" +
@@ -777,7 +776,7 @@ const file_streaming_v1_service_proto_rawDesc = "" +
 	"\aCountUp\x12\x1c.streaming.v1.CountUpRequest\x1a\x1d.streaming.v1.CountUpResponse\"\x000\x01\x12>\n" +
 	"\x03Sum\x12\x18.streaming.v1.SumRequest\x1a\x19.streaming.v1.SumResponse\"\x00(\x01\x12B\n" +
 	"\x04Chat\x12\x19.streaming.v1.ChatMessage\x1a\x19.streaming.v1.ChatMessage\"\x00(\x010\x01\x1ae\x8a\xb5\x18a\n" +
-	"\rapi.v1.stream\x12\x13stream_demo_service\x1a\x051.0.0\"4Demonstrates server, client, and bidi streaming RPCsB\"Z\x18example/gen/streaming/v1\x92\x03\x05\xd2>\x02\x10\x03b\beditionsp\xea\a"
+	"\rapi.v1.stream\x12\x13stream_demo_service\x1a\x051.0.0\"4Demonstrates server, client, and bidi streaming RPCsB\"Z\x18example/gen/streaming/v1\x92\x03\x05\xd2>\x02\x10\x03b\beditionsp\xea\az!google/protobuf/go_features.proto"
 
 var file_streaming_v1_service_proto_msgTypes = make([]protoimpl.MessageInfo, 7)
 var file_streaming_v1_service_proto_goTypes = []any{

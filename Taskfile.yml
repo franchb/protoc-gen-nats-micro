@@ -177,16 +177,22 @@ tasks:
     sources:
       - requirements.txt
     generates:
-      - venv/
-    status:
-      - test -d venv
+      - venv/bin/python
+
+  test:python:
+    desc: Import the generated Python modules and check their NATS options
+    deps:
+      - generate:python
+      - setup:python
+    dir: examples/simple-py
+    cmds:
+      - ./venv/bin/python -m unittest discover
 
   # Run Python server
   run:python:server:
     desc: Run Python server example
     deps:
-      - generate:python
-      - setup:python
+      - test:python
     dir: examples/simple-py
     cmds:
       - ./venv/bin/python server.py
@@ -195,8 +201,7 @@ tasks:
   run:python:client:
     desc: Run Python client example
     deps:
-      - generate:python
-      - setup:python
+      - test:python
     dir: examples/simple-py
     cmds:
       - ./venv/bin/python client.py

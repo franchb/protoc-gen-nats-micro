@@ -4,7 +4,7 @@ package natsmicro;
 
 import "google/protobuf/descriptor.proto";
 import "google/protobuf/duration.proto";
-import "google/protobuf/go_features.proto";
+import option "google/protobuf/go_features.proto";
 
 option go_package = "github.com/franchb/protoc-gen-nats-micro/gen/nats/micro";
 option features.(pb.go).api_level = API_OPAQUE;
