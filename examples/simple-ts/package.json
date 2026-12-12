@@ -10,14 +10,13 @@
     "dev": "bun run --watch server.ts"
   },
   "devDependencies": {
-    "@types/bun": "latest"
-  },
-  "peerDependencies": {
-    "typescript": "^5"
+    "@types/bun": "^1.4.5",
+    "typescript": "^7.0.2"
   },
   "dependencies": {
-    "@nats-io/services": "^3.2.0",
-    "@protobuf-ts/runtime-rpc": "^2.11.1",
-    "nats": "^2.29.3"
+    "@nats-io/nats-core": "^3.5.0",
+    "@nats-io/services": "^3.5.0",
+    "@nats-io/transport-node": "^3.5.0",
+    "@protobuf-ts/runtime-rpc": "^2.11.1"
   }
 }
