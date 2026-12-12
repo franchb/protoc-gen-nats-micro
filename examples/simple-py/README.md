@@ -4,7 +4,7 @@ This example demonstrates using `protoc-gen-nats-micro` to generate Python code 
 
 ## Prerequisites
 
-- Python 3.8 or higher
+- Python 3.10 or higher
 - NATS Server running on `localhost:4222`
 - Buf CLI installed
 
