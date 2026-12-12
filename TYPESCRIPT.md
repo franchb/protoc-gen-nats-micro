@@ -99,6 +99,7 @@ const client = new ProductServiceNatsClient(nc);
 For RPCs with persistence annotations, install the matching v3.5 storage modules. The generated `jetstream` option accepts bucket accessors. Registration supplies bucket options for creation, and individual operations open the named bucket.
 
 ```typescript
+import { nanos } from "@nats-io/nats-core";
 import { Kvm, type KvOptions } from "@nats-io/kv";
 import { Objm, type ObjectStoreOptions } from "@nats-io/obj";
 
@@ -109,7 +110,9 @@ const jetstream = {
     kv: (name: string, options?: Partial<KvOptions>) =>
       options ? kv.create(name, options) : kv.open(name),
     os: (name: string, options?: Partial<ObjectStoreOptions>) =>
-      options ? objects.create(name, options) : objects.open(name),
+      options
+        ? objects.create(name, { ...options, ttl: nanos(options.ttl ?? 0) })
+        : objects.open(name),
   },
 };
 
