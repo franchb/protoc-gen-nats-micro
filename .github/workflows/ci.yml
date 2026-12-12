@@ -61,6 +61,21 @@ jobs:
           go test -race ./gen/nats/micro
           go test -race -tags protoopaque ./gen/nats/micro
 
+      - name: Check generated Python modules with protoc 37.0
+        if: matrix.go-version == 'stable'
+        run: |
+          curl -fsSL -o "$RUNNER_TEMP/protoc.zip" \
+            "https://github.com/protocolbuffers/protobuf/releases/download/v37.0/protoc-37.0-linux-x86_64.zip"
+          echo "afa8f4004b4c8f446c03359258f6819d57bf061e6a92d5d52b42949a28c6ba88  $RUNNER_TEMP/protoc.zip" | sha256sum --check
+          unzip -q "$RUNNER_TEMP/protoc.zip" -d "$RUNNER_TEMP/protoc"
+          export PATH="$RUNNER_TEMP/protoc/bin:$PATH"
+          python3 -m venv "$RUNNER_TEMP/python-sdk"
+          "$RUNNER_TEMP/python-sdk/bin/python" -m pip install -r examples/simple-py/requirements.txt
+          go build -o tools/protoc-gen-nats-micro/protoc-gen-nats-micro ./tools/protoc-gen-nats-micro
+          buf generate --template examples/buf-configs/buf.gen.py.yaml extensions/proto
+          buf generate --template examples/buf-configs/buf.gen.py.yaml examples/protos
+          "$RUNNER_TEMP/python-sdk/bin/python" -m unittest discover -s examples/simple-py
+
       - name: Compile the generated NATS streaming example
         run: go test -C examples/streaming-go -mod=readonly ./...
 
