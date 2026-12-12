@@ -2,6 +2,8 @@ module example
 
 go 1.27.0
 
+toolchain go1.27.5
+
 require (
 	github.com/franchb/protoc-gen-nats-micro v0.0.0
 	github.com/nats-io/nats.go v1.56.0

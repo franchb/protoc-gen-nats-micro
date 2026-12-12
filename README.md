@@ -38,7 +38,7 @@ Generate Go with:
 
 | Tool | Version |
 | --- | --- |
-| Go | 1.27.0 or later |
+| Go | 1.27.0 minimum, 1.27.5 suggested by all four modules |
 | Buf | 1.76.0 for regeneration in CI |
 | `protoc-gen-go` | v1.37.0-rc.1 or a later release that supports edition 2026. v1.36 stops at edition 2024. |
 | `google.golang.org/protobuf` | v1.37.0-rc.1, the module this repo requires |
@@ -92,7 +92,7 @@ The example Buf config also emits gRPC, a REST gateway, and OpenAPI so the demo 
 
 ### Prerequisites
 
-- Go 1.27.0 or later
+- Go 1.27.5 (the module language minimum is 1.27.0)
 - [Buf](https://buf.build/docs/installation) 1.76.0
 - `protoc-gen-go` v1.37.0-rc.1
 - NATS server (Docker or local)
