@@ -3,7 +3,7 @@ edition = "2026";
 package common.metadata.v1;
 
 import "common/types/v1/timestamp.proto";
-import "google/protobuf/go_features.proto";
+import option "google/protobuf/go_features.proto";
 
 option go_package = "example/gen/common/metadata/v1";
 option features.(pb.go).api_level = API_OPAQUE;
