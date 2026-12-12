@@ -17,6 +17,7 @@
     "@nats-io/nats-core": "^3.5.0",
     "@nats-io/services": "^3.5.0",
     "@nats-io/transport-node": "^3.5.0",
+    "@protobuf-ts/runtime": "^2.11.1",
     "@protobuf-ts/runtime-rpc": "^2.11.1"
   }
 }
