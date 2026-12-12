@@ -14,15 +14,15 @@ jobs:
     name: Lint
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7.0.1
 
-      - uses: actions/setup-go@v7
+      - uses: actions/setup-go@v7.1.0
         with:
           go-version: stable
 
-      - uses: golangci/golangci-lint-action@v9
+      - uses: golangci/golangci-lint-action@v9.3.0
         with:
-          version: latest
+          version: v2.16.0
           working-directory: tools/protoc-gen-nats-micro
 
   test:
@@ -32,19 +32,20 @@ jobs:
       matrix:
         go-version: ["1.27.0", "stable"]
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7.0.1
 
-      - uses: actions/setup-go@v7
+      - uses: actions/setup-go@v7.1.0
         with:
           go-version: ${{ matrix.go-version }}
 
       - name: Build root module
         run: go build ./...
 
-      - name: Install Buf v1.75.0
+      - name: Install Buf v1.76.0
         run: |
-          curl -sSL -o "$RUNNER_TEMP/buf" \
-            "https://github.com/bufbuild/buf/releases/download/v1.75.0/buf-Linux-x86_64"
+          curl -fsSL -o "$RUNNER_TEMP/buf" \
+            "https://github.com/bufbuild/buf/releases/download/v1.76.0/buf-Linux-x86_64"
+          echo "a5207dc47826c273d84ce310b803e802c44d5de7d00e999ab3f240905696a0b8  $RUNNER_TEMP/buf" | sha256sum --check
           chmod +x "$RUNNER_TEMP/buf"
           echo "$RUNNER_TEMP" >> "$GITHUB_PATH"
           "$RUNNER_TEMP/buf" --version
@@ -56,6 +57,9 @@ jobs:
           git diff --exit-code -- gen/nats/micro/options.pb.go
           go test -race ./gen/nats/micro
           go test -race -tags protoopaque ./gen/nats/micro
+
+      - name: Compile the generated NATS streaming example
+        run: go test -C examples/streaming-go -mod=readonly ./...
 
       - name: Run tests with coverage
         working-directory: tools/protoc-gen-nats-micro

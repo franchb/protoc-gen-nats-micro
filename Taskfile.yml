@@ -149,7 +149,7 @@ tasks:
   nats:
     desc: Start NATS server in Docker
     cmds:
-      - docker run --rm -p 4222:4222 --name nats nats
+      - docker run --rm -p 4222:4222 --name nats nats:2.15.3
 
   # Run Go server example
   run:go:server:
