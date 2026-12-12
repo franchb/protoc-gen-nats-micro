@@ -14,7 +14,7 @@ export class {{.Service.GoName}}Error extends Error {
     Object.setPrototypeOf(this, {{.Service.GoName}}Error.prototype);
   }
 
-  toString(): string {
+  override toString(): string {
     return `[${this.code}] ${this.method}: ${this.message}`;
   }
 }

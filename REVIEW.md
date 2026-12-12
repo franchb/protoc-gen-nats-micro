@@ -60,28 +60,9 @@ NOT fixed, so future sessions can pick items up with full context.
   `GetEndpointOptions` memoized; path derivation deduplicated
   (`OutputFilenamePrefix`/`ImportPathFor`); unknown plugin parameters now error.
 
+- Generated TypeScript clients use NATS.js v3.5 core types. Node service wrappers use `Svcm`. Both transports use the core inbox generator and preserve a configured inbox prefix.
+
 ## Open items (not fixed — future sessions)
-
-### 1. TS targets: incompatible nats.js type imports (pre-existing, surfaced by tsc)
-
-`tsc --noEmit` against real `nats@2.29.3` + `@nats-io/services` shows 16 (ts) /
-4 (web-ts) pre-existing errors in generated output, none introduced by the fixes:
-
-- `Service`/`ServiceConfig`/`ServiceError` are imported from `@nats-io/services`
-  (v3 ecosystem) but used with nats v2's `nc.services.add(...)` — the two
-  libraries declare incompatible twin types (`ts/header.ts.tmpl` line ~4,
-  service register + wrapper in `ts/service.ts.tmpl`).
-- Wrapper `isStopped(): boolean` returns `service.stopped`, which is
-  `Promise<null | Error>` in both libraries; `stop(): Promise<void>` actually
-  returns `Promise<null | Error>`.
-- Client factories read `nc.options.inboxPrefix`, which isn't on the
-  `NatsConnection` interface (currently cast via `(nc as any)`); should use
-  `createInbox()` from the library instead.
-
-**Decision needed:** target ONE services API — either import service types from
-`nats` v2 and drop the `@nats-io/services` import, or migrate generated code to
-the v3 ecosystem (`@nats-io/transport-node` + `@nats-io/services`). Then fix
-`isStopped`/`stop` signatures and inbox creation.
 
 ### 2. web-ts is a 95% copy of ts (and silently overwrites it)
 

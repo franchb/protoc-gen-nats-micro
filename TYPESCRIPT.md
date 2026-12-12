@@ -6,15 +6,15 @@ TypeScript-specific usage for `protoc-gen-nats-micro`.
 
 ### Prerequisites
 
-- Node.js 18+
-- `nats` npm package
-- `@nats-io/services` npm package
-- `protoc-gen-ts` (for protobuf TypeScript generation)
+- A supported Node.js 22+ release or Bun for the Node transport
+- Buf and the `protoc-gen-nats-micro` binary on your path
+- A proto2 or proto3 input for the Node target. Its companion `@protobuf-ts/plugin` does not support the Edition 2026 schemas used by the repository examples.
 
 ### Installation
 
 ```bash
-npm install nats @nats-io/services
+npm install @nats-io/nats-core@3.5 @nats-io/transport-node@3.5 @nats-io/services@3.5 @protobuf-ts/runtime @protobuf-ts/runtime-rpc
+npm install --save-dev @protobuf-ts/plugin
 ```
 
 ### Code Generation
@@ -25,14 +25,14 @@ version: v2
 plugins:
   - local: protoc-gen-ts
     out: gen
-    opt: output_javascript
+    opt: [output_javascript, long_type_string]
   - local: protoc-gen-nats-micro
     out: gen
-    opt: language=typescript
+    opt: [language=typescript, paths=source_relative]
 ```
 
 ```bash
-buf generate --template buf.gen.ts.yaml .
+PATH="./node_modules/.bin:$PATH" buf generate --template buf.gen.ts.yaml .
 ```
 
 ## Generated Files
@@ -47,10 +47,10 @@ For each `.proto` file with services, two files are generated:
 ## Server Usage
 
 ```typescript
-import { connect } from "nats";
+import { connect } from "@nats-io/transport-node";
 import {
-  IProductServiceNats,
-  registerProductService,
+  type IProductServiceNats,
+  registerProductServiceHandlers,
 } from "./gen/product/v1/service_nats.pb";
 
 class ProductServiceImpl implements IProductServiceNats {
@@ -63,23 +63,58 @@ class ProductServiceImpl implements IProductServiceNats {
 
 const nc = await connect();
 const impl = new ProductServiceImpl();
-const service = await registerProductService(nc, impl, {
-  interceptors: [loggingInterceptor],
+const service = await registerProductServiceHandlers(nc, impl, {
+  serverInterceptors: [loggingInterceptor],
 });
 ```
 
 ## Client Usage
 
 ```typescript
-import { connect } from "nats";
+import { connect } from "@nats-io/transport-node";
 import { ProductServiceNatsClient } from "./gen/product/v1/service_nats.pb";
 
 const nc = await connect();
 const client = new ProductServiceNatsClient(nc, {
-  interceptors: [clientLoggingInterceptor],
+  clientInterceptors: [clientLoggingInterceptor],
 });
 
 const response = await client.createProduct(request);
+```
+
+## Browser client
+
+Generate `language=web-ts` alongside `protoc-gen-es` with `target=ts`, sending both outputs to a dedicated browser directory. Install `@bufbuild/protobuf` v2 and `@nats-io/nats-core` v3.5 for the client and enable a WebSocket listener on the NATS server.
+
+```typescript
+import { wsconnect } from "@nats-io/nats-core";
+import { ProductServiceNatsClient } from "./web/product/v1/service_nats.pb";
+
+const nc = await wsconnect({ servers: "wss://nats.example.com" });
+const client = new ProductServiceNatsClient(nc);
+```
+
+## Key-value and object storage
+
+For RPCs with persistence annotations, install the matching v3.5 storage modules. The generated `jetstream` option accepts bucket accessors. Registration supplies bucket options for creation, and individual operations open the named bucket.
+
+```typescript
+import { Kvm, type KvOptions } from "@nats-io/kv";
+import { Objm, type ObjectStoreOptions } from "@nats-io/obj";
+
+const kv = new Kvm(nc);
+const objects = new Objm(nc);
+const jetstream = {
+  views: {
+    kv: (name: string, options?: Partial<KvOptions>) =>
+      options ? kv.create(name, options) : kv.open(name),
+    os: (name: string, options?: Partial<ObjectStoreOptions>) =>
+      options ? objects.create(name, options) : objects.open(name),
+  },
+};
+
+await registerProductServiceHandlers(nc, impl, { jetstream });
+const client = new ProductServiceNatsClient(nc, { jetstream });
 ```
 
 ## Interceptors
@@ -87,10 +122,7 @@ const response = await client.createProduct(request);
 ### Server Interceptor
 
 ```typescript
-import {
-  UnaryServerInterceptor,
-  UnaryServerInfo,
-} from "./gen/product/v1/shared_nats.pb";
+import type { UnaryServerInterceptor } from "./gen/product/v1/shared_nats.pb";
 
 const loggingInterceptor: UnaryServerInterceptor = async (
   request,
@@ -108,7 +140,7 @@ const loggingInterceptor: UnaryServerInterceptor = async (
 ### Client Interceptor
 
 ```typescript
-import { UnaryClientInterceptor } from "./gen/product/v1/shared_nats.pb";
+import type { UnaryClientInterceptor } from "./gen/product/v1/shared_nats.pb";
 
 const clientInterceptor: UnaryClientInterceptor = async (
   method,

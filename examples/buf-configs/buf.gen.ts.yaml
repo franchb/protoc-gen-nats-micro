@@ -6,6 +6,8 @@ plugins:
   - local: protoc-gen-ts
     out: examples/simple-ts/gen
     opt:
+      # Emit typed declarations for the protobuf companion under strict TypeScript.
+      - output_javascript
       - generate_dependencies
       - long_type_string
   

@@ -14,6 +14,7 @@ A minimal example demonstrating NATS microservices with TypeScript and intercept
 
 - [Bun](https://bun.sh) v1.0+
 - NATS server running on `localhost:4222`
+- Generated protobuf-ts messages and NATS bindings in `gen/`. The current protobuf-ts generator accepts proto2 and proto3 inputs. Regenerating the repository’s Edition 2026 schemas requires edition support in that generator.
 
 ## Quick Start
 
@@ -30,7 +31,7 @@ docker run -p 4222:4222 nats
 ### 2. Install Dependencies
 
 ```bash
-bun install
+bun install --frozen-lockfile
 ```
 
 ### 3. Run Server
@@ -117,14 +118,14 @@ The service and client use generated TypeScript code from protocol buffers:
 
 ```typescript
 // Import generated types (protobuf messages)
-import * as pb from '../../gen/product/v1/service';
-import { Status } from '../../gen/common/types/v1/status';
+import * as pb from './gen/product/v1/service';
+import { Status } from './gen/common/types/v1/status';
 
 // Import NATS service registration and client
-import { registerProductServiceHandlers, ProductServiceNatsClient } from '../../gen/product/v1/service_nats';
+import { registerProductServiceHandlers, ProductServiceNatsClient, type IProductServiceNats } from './gen/product/v1/service_nats.pb';
 
 // Import interceptor types from shared file
-import type { UnaryServerInterceptor, UnaryClientInterceptor, IProductServiceNats } from '../../gen/product/v1/service/shared_nats';
+import type { UnaryServerInterceptor, UnaryClientInterceptor } from './gen/product/v1/shared_nats.pb';
 ```
 
 ## Regenerating Code
