@@ -27,6 +27,9 @@ jobs:
 
   test:
     name: Test (Go ${{ matrix.go-version }})
+    env:
+      # Exercise the installed matrix version, including the supported minimum.
+      GOTOOLCHAIN: local
     runs-on: ubuntu-latest
     strategy:
       matrix:
