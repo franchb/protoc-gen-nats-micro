@@ -1,6 +1,6 @@
 # TypeScript
 
-`protoc-gen-nats-micro` generates TypeScript code using the [nats.ws](https://github.com/nats-io/nats.ws) or [nats](https://github.com/nats-io/nats.js) client.
+`protoc-gen-nats-micro` generates TypeScript code for the modular NATS.js v3 SDK. Node clients connect through `@nats-io/transport-node`. Browser clients use `wsconnect` from `@nats-io/nats-core`.
 
 ## Code Generation
 
@@ -8,10 +8,14 @@
 # buf.gen.ts.yaml
 version: v2
 plugins:
+  - local: protoc-gen-ts
+    out: gen
+    opt: [output_javascript, long_type_string]
   - local: protoc-gen-nats-micro
     out: gen
     opt:
-      - language=ts
+      - language=typescript
+      - paths=source_relative
 ```
 
 ```bash
@@ -21,14 +25,12 @@ buf generate --template buf.gen.ts.yaml
 ## Generated Service Interface
 
 ```typescript
-export interface ProductServiceNats {
+export interface IProductServiceNats {
   createProduct(
     req: CreateProductRequest,
-    headers?: NatsHeaders,
   ): Promise<CreateProductResponse>;
   getProduct(
     req: GetProductRequest,
-    headers?: NatsHeaders,
   ): Promise<GetProductResponse>;
 }
 ```
@@ -36,14 +38,14 @@ export interface ProductServiceNats {
 ## Server Registration
 
 ```typescript
-import { connect } from "nats";
+import { connect } from "@nats-io/transport-node";
 
 const nc = await connect();
 await registerProductServiceHandlers(nc, {
-  async createProduct(req, headers) {
+  async createProduct(req) {
     return { product: { id: "123", name: req.name } };
   },
-  async getProduct(req, headers) {
+  async getProduct(req) {
     return { product: { id: req.id, name: "Widget" } };
   },
 });
@@ -65,10 +67,10 @@ TypeScript supports server-streaming via `ClientStreamReceiver`:
 // Service handler
 async function countUp(
   req: CountUpRequest,
-  sender: ServerStreamSender,
+  sender: ServerStreamSender<CountUpResponse>,
 ): Promise<void> {
   for (let i = 0; i < req.count; i++) {
-    await sender.send(CountUpResponse.encode({ number: req.start + i }));
+    await sender.send({ number: req.start + i });
   }
 }
 
@@ -89,7 +91,7 @@ const client = new ProductServiceNatsClient(nc, {
 
 // Interceptors
 const client = new ProductServiceNatsClient(nc, {
-  interceptors: [loggingInterceptor],
+  clientInterceptors: [loggingInterceptor],
 });
 ```
 

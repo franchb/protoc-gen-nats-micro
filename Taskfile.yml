@@ -127,8 +127,8 @@ tasks:
       - generate:ts
     dir: examples/simple-ts
     cmds:
-      - npm install
-      - npm run build
+      - bun install --frozen-lockfile
+      - bun run tsc --noEmit
 
   # Build all examples
   build:

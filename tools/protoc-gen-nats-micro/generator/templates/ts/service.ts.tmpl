@@ -66,14 +66,15 @@ export class {{.Service.GoName}}Service {
    * Stop the service
    */
   async stop(): Promise<void> {
-    return this.service.stop();
+    const err = await this.service.stop();
+    if (err) throw err;
   }
 
   /**
    * Check if the service is stopped
    */
   isStopped(): boolean {
-    return this.service.stopped;
+    return this.service.isStopped;
   }
 
   /**
@@ -129,7 +130,7 @@ export async function register{{.Service.GoName}}Handlers(
   const timeout = options?.timeout ?? {{ToMillis .Options.Timeout}};
 
   // Create service
-  const service = await nc.services.add(config);
+  const service = await new Svcm(nc).add(config);
 
   // Chain server interceptors
   const chainedInterceptor = options?.serverInterceptors 
@@ -227,7 +228,7 @@ class {{.Service.GoName}}Handlers {
 {{- $endpointOpts := GetEndpointOptions .}}
 {{- if not $endpointOpts.Skip}}
 {{- if IsUnary .}}
-  async {{ToLowerFirst .GoName}}(err: ServiceError | null, msg: any): Promise<void> {
+  async {{ToLowerFirst .GoName}}(err: Error | null, msg: ServiceMsg): Promise<void> {
     if (err) {
       throw err;
     }
@@ -369,7 +370,7 @@ class {{.Service.GoName}}Handlers {
 
 {{- if IsServerStreaming .}}
 {{- if not (IsClientStreaming .)}}
-  async {{ToLowerFirst .GoName}}(err: ServiceError | null, msg: any): Promise<void> {
+  async {{ToLowerFirst .GoName}}(err: Error | null, msg: ServiceMsg): Promise<void> {
     if (err) { throw err; }
     let sender: ServerStreamSender<pb.{{.Output.GoIdent.GoName}}> | null = null;
     try {
@@ -414,7 +415,7 @@ class {{.Service.GoName}}Handlers {
     }
   }
 {{- else}}{{/* bidi-streaming */}}
-  async {{ToLowerFirst .GoName}}(err: ServiceError | null, msg: any): Promise<void> {
+  async {{ToLowerFirst .GoName}}(err: Error | null, msg: ServiceMsg): Promise<void> {
     if (err) { throw err; }
     try {
       const hdrs = msg.headers;
@@ -426,10 +427,7 @@ class {{.Service.GoName}}Handlers {
       const nc = this.nc;
 
       // Create server inbox for receiving client messages
-      // (NatsConnection's runtime impl exposes options, but the interface does not)
-      const inboxPrefix = (nc as any).options?.inboxPrefix;
-      const suffix = `${Date.now()}.${Math.random().toString(36).slice(2)}`;
-      const serverInbox = inboxPrefix ? `${inboxPrefix}.${suffix}` : `_INBOX.${suffix}`;
+      const serverInbox = streamInbox(nc);
       const recvQueue: any[] = [];
       let recvResolve: ((value: any) => void) | null = null;
       const sub = nc.subscribe(serverInbox, {
@@ -522,7 +520,7 @@ class {{.Service.GoName}}Handlers {
 
 {{- if IsClientStreaming .}}
 {{- if not (IsServerStreaming .)}}
-  async {{ToLowerFirst .GoName}}(err: ServiceError | null, msg: any): Promise<void> {
+  async {{ToLowerFirst .GoName}}(err: Error | null, msg: ServiceMsg): Promise<void> {
     if (err) { throw err; }
 
     const replySubject = msg.headers?.get('Reply-To') || msg.reply;
@@ -531,11 +529,7 @@ class {{.Service.GoName}}Handlers {
     }
 
     // Generate server inbox for receiving client messages
-    // (NatsConnection's runtime impl exposes options, but the interface does not)
-    const inboxPrefix = (this.nc as any).options?.inboxPrefix;
-    const serverInbox = inboxPrefix
-      ? `${inboxPrefix}.${Date.now()}.${Math.random().toString(36).slice(2)}`
-      : `_INBOX.${Date.now()}.${Math.random().toString(36).slice(2)}`;
+    const serverInbox = streamInbox(this.nc);
 
     // Subscribe to server inbox for incoming stream messages
     const sub = this.nc.subscribe(serverInbox);

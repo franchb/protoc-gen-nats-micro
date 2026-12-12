@@ -2,7 +2,7 @@
 // This file contains shared types used by all NATS microservices in this proto file
 // It is generated once per proto file to avoid duplication when multiple services exist
 
-import type { MsgHdrs } from 'nats';
+import type { MsgHdrs } from '@nats-io/nats-core';
 
 /**
  * UnaryServerInfo contains information about a unary RPC
@@ -80,7 +80,7 @@ export function chainUnaryServerInterceptors(
     // Build chain from last to first
     let chainedHandler = handler;
     for (let i = n - 1; i >= 0; i--) {
-      const interceptor = interceptors[i];
+      const interceptor = interceptors[i]!;
       const nextHandler = chainedHandler;
       chainedHandler = async (currentReq: any) => {
         return interceptor(currentReq, info, nextHandler);
@@ -111,7 +111,7 @@ export function chainUnaryClientInterceptors(
     // Build chain from last to first
     let chainedInvoker = invoker;
     for (let i = n - 1; i >= 0; i--) {
-      const interceptor = interceptors[i];
+      const interceptor = interceptors[i]!;
       const nextInvoker = chainedInvoker;
       chainedInvoker = async (currentMethod: string, currentReq: any, currentReply: any, currentHeaders?: MsgHdrs, currentResponseHeaders?: { value?: MsgHdrs }) => {
         return interceptor(currentMethod, currentReq, currentReply, nextInvoker, currentHeaders, currentResponseHeaders);

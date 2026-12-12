@@ -16,7 +16,7 @@ export interface I{{.Service.GoName}}NatsClient {
 {{- $endpointOpts := GetEndpointOptions .}}
 {{- if not $endpointOpts.Skip}}
 {{- if IsUnary .}}
-  {{ToLowerFirst .GoName}}(request: pb.{{.Input.GoIdent.GoName}}, opts?: RequestOptions): Promise<pb.{{.Output.GoIdent.GoName}}>;
+  {{ToLowerFirst .GoName}}(request: pb.{{.Input.GoIdent.GoName}}, opts?: Partial<RequestOptions>): Promise<pb.{{.Output.GoIdent.GoName}}>;
 {{- if $endpointOpts.KVStore}}
   get{{.GoName}}FromKV(key: string): Promise<pb.{{.Output.GoIdent.GoName}}>;
   put{{.GoName}}ToKV(key: string, val: pb.{{.Output.GoIdent.GoName}}): Promise<void>;
@@ -91,7 +91,7 @@ export class {{.Service.GoName}}NatsClient implements I{{.Service.GoName}}NatsCl
    */
   async {{ToLowerFirst .GoName}}(
     request: pb.{{.Input.GoIdent.GoName}},
-    opts?: RequestOptions & { headers?: MsgHdrs }
+    opts?: Partial<RequestOptions>
   ): Promise<pb.{{.Output.GoIdent.GoName}}> {
     const method = '{{.GoName}}';
     
@@ -109,7 +109,7 @@ export class {{.Service.GoName}}NatsClient implements I{{.Service.GoName}}NatsCl
         {{- if gt $endpointOpts.Timeout.Nanoseconds 0}}
         timeout: opts?.timeout || this.timeout || {{$endpointOpts.Timeout.Milliseconds}},
         {{- else}}
-        timeout: opts?.timeout || this.timeout,
+        timeout: opts?.timeout || this.timeout || 1000,
         {{- end}}
         headers: headers || opts?.headers,
       };
@@ -257,9 +257,7 @@ export class {{.Service.GoName}}NatsClient implements I{{.Service.GoName}}NatsCl
     const data = pb.{{.Input.GoIdent.GoName}}.toBinary(request);
 
     // Create inbox for receiving streamed responses
-    const inbox = this.nc.options.inboxPrefix
-      ? `${this.nc.options.inboxPrefix}.${Date.now()}.${Math.random().toString(36).slice(2)}`
-      : `_INBOX.${Date.now()}.${Math.random().toString(36).slice(2)}`;
+    const inbox = streamInbox(this.nc);
 
     const sub = this.nc.subscribe(inbox);
 
@@ -288,9 +286,7 @@ export class {{.Service.GoName}}NatsClient implements I{{.Service.GoName}}NatsCl
     const subject = `${this.subjectPrefix}.{{ToSnakeCase .GoName}}`;
 
     // Create client inbox for receiving server messages
-    const clientInbox = this.nc.options.inboxPrefix
-      ? `${this.nc.options.inboxPrefix}.${Date.now()}.${Math.random().toString(36).slice(2)}`
-      : `_INBOX.${Date.now()}.${Math.random().toString(36).slice(2)}`;
+    const clientInbox = streamInbox(this.nc);
 
     const recvQueue: any[] = [];
     const resolver: { fn: ((m: any) => void) | null } = { fn: null };
@@ -304,7 +300,7 @@ export class {{.Service.GoName}}NatsClient implements I{{.Service.GoName}}NatsCl
     // Send handshake
     const h = headers();
     h.set('Reply-To', clientInbox);
-    const ack = await this.nc.request(subject, new Uint8Array(0), { headers: h, timeout: this.timeout });
+    const ack = await this.nc.request(subject, new Uint8Array(0), { headers: h, timeout: this.timeout || 1000 });
 
     const serverInbox = ack.headers?.get('Nats-Stream-Inbox');
     if (!serverInbox) {
@@ -330,9 +326,7 @@ export class {{.Service.GoName}}NatsClient implements I{{.Service.GoName}}NatsCl
     const subject = `${this.subjectPrefix}.{{ToSnakeCase .GoName}}`;
 
     // Create client inbox for receiving response
-    const clientInbox = this.nc.options.inboxPrefix
-      ? `${this.nc.options.inboxPrefix}.${Date.now()}.${Math.random().toString(36).slice(2)}`
-      : `_INBOX.${Date.now()}.${Math.random().toString(36).slice(2)}`;
+    const clientInbox = streamInbox(this.nc);
 
     const recvQueue: any[] = [];
     const resolver: { fn: ((m: any) => void) | null } = { fn: null };
@@ -346,7 +340,7 @@ export class {{.Service.GoName}}NatsClient implements I{{.Service.GoName}}NatsCl
     // Send handshake
     const h = headers();
     h.set('Reply-To', clientInbox);
-    const ack = await this.nc.request(subject, new Uint8Array(0), { headers: h, timeout: this.timeout });
+    const ack = await this.nc.request(subject, new Uint8Array(0), { headers: h, timeout: this.timeout || 1000 });
 
     const serverInbox = ack.headers?.get('Nats-Stream-Inbox');
     if (!serverInbox) {

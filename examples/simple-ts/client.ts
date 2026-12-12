@@ -10,9 +10,10 @@
  * Run: bun run client.ts
  */
 
-import { connect, headers } from 'nats';
+import { headers } from '@nats-io/nats-core';
+import { connect } from '@nats-io/transport-node';
 import * as pb from './gen/product/v1/service';
-import type { UnaryClientInterceptor } from './gen/product/v1/service/shared_nats.pb';
+import type { UnaryClientInterceptor } from './gen/product/v1/shared_nats.pb';
 import { ProductServiceNatsClient } from './gen/product/v1/service_nats.pb';
 
 // Client logging interceptor - demonstrates adding headers and reading response headers
