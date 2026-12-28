@@ -20,7 +20,7 @@ jobs:
         with:
           go-version: stable
 
-      - uses: golangci/golangci-lint-action@v9.3.0
+      - uses: golangci/golangci-lint-action@v10.0.0
         with:
           version: v2.16.0
           working-directory: tools/protoc-gen-nats-micro
@@ -85,7 +85,7 @@ jobs:
 
       - name: Upload coverage to Codecov
         if: always()
-        uses: codecov/codecov-action@v7.1.1
+        uses: codecov/codecov-action@v7.2.0
         with:
           files: tools/protoc-gen-nats-micro/coverage.out
           flags: go-${{ matrix.go-version }}
